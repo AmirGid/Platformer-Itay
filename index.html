@@ -1046,7 +1046,17 @@
    // Sunken River: a root cave, also drawn 1:1 with the world
    ["depths", "assets/depths_background.jpg", 580 / 540, 0, "10,8,6"],
    // Root Hollow: deeper still, drawn 1:1 with the world
-   ["hollow", "assets/hollow_background.jpg", 580 / 540, 0, "6,6,10"]].forEach(function(d){
+   ["hollow", "assets/hollow_background.jpg", 580 / 540, 0, "6,6,10"],
+   // the Infernal Forge above Moonlit Ridge: drawn 1:1 with the world too
+   ["forge", "assets/forge_background.jpg", 580 / 540, 0, "14,6,4"],
+   // the Burning Citadel above the forge: drawn 1:1 with the world too
+   ["citadel", "assets/citadel_background.jpg", 580 / 540, 0, "14,6,4"],
+   // the Rune Ramparts west of the citadel: drawn 1:1 with the world too
+   ["ramparts", "assets/ramparts_background.jpg", 580 / 540, 0, "14,6,4"],
+   // the Molten Harbor west of the ramparts: drawn 1:1 with the world too
+   ["harbor", "assets/harbor_background.jpg", 580 / 540, 0, "14,6,4"],
+   // the Burning Library west of the harbour: drawn 1:1 with the world too
+   ["library", "assets/library_background.jpg", 580 / 540, 0, "14,6,4"]].forEach(function(d){
     var im = new Image();
     var entry = { img: im, ready: false, w: 0, h: 0, dim: d[3], frost: !d[4], dimRGB: d[4] };
     im.onload = function(){
@@ -1533,9 +1543,15 @@
         [260, 380, 140], [470, 320, 130], [700, 390, 150], [950, 300, 170],
         [1230, 370, 140], [1460, 300, 150], [1700, 390, 190], [1990, 320, 150],
         [2230, 400, 180],
-        [780, 130, 120]     // secret ledge, top right of the first screen: double jump from [470,320] or [950,300]
+        [780, 130, 120],    // secret ledge, top right of the first screen: double jump from [470,320] or [950,300]
+        [1525, 150, 110]    // high ledge over [1460,300]: double jump up to it, then double jump again off the top
       ],
       potion: [840, 130],   // max-life flask on that ledge: x, top of the ledge
+      // the way up to the Infernal Forge: from the high ledge, a double jump
+      // carries you up past the top of the screen (a single jump falls short)
+      exitTop: { y: -60, to: 21, x0: 1500, x1: 1660 },
+      summit: [1525, 150, 110],      // beam of light over the high ledge
+      entryTop: { x: 1565, y: -60 }, // dropping back down from the forge lands on the high ledge
       enemies: [
         [340, 290, 470, 1.1], [760, 720, 900, 1.3], [1000, 970, 1130, 1.0],
         [1300, 1250, 1420, 1.2], [1770, 1710, 1880, 1.1], [2050, 2000, 2150, 1.4],
@@ -2099,6 +2115,150 @@
       ground: [[0, 480]],
       potion: [320, GROUND_Y, 264], // way up near the roof: from the back wall, double jump and dash west into it
       platforms: [],
+      enemies: []
+    },
+    {
+      // Above Moonlit Ridge: a great forge in a volcanic cavern. Its painting
+      // is the level: the furnace's iron deck and steps on the left, the
+      // wooden scaffolds climbing up on the right, and the stone stairs up
+      // to the barred gate. You pop up out of the lava gap in the middle of
+      // the floor; drop back down it to return to the Ridge. Climb the
+      // scaffolds to the top one and double jump up off the top of the
+      // screen into the Burning Citadel.
+      name: "Infernal Forge",
+      exits: {},
+      exitTop: { y: -60, to: 22, x0: 730, x1: 880 },   // a single jump off the top scaffold falls short
+      summit: [745, 130, 115],      // beam of light over the top scaffold
+      entryTop: { x: 785, y: -60 }, // dropping back down from the citadel lands on the top scaffold
+      backdrop: "forge",
+      paintedLevel: true,
+      paintOffsetY: -20,            // lifts the art so its front floor slabs sit on the ground line
+      oneWay: true,
+      width: 1039,
+      ground: [[0, 545], [605, 1039]],
+      dropPit: { pit: 0, to: 0, painted: true },   // the lava gap between the slabs: falling in drops you back to Moonlit Ridge
+      entryBelowX: 625,             // climbing up from the Ridge: pop up just east of the gap
+      platforms: [
+        [95, 378, 350],             // the furnace's iron deck
+        [290, 345, 150],            // steps up from the deck
+        [190, 318, 150],            // landing at the furnace mouth
+        [648, 363, 102],            // low wooden scaffold
+        [690, 273, 55],             // small fenced scaffold
+        [730, 208, 70],             // plank
+        [745, 130, 115],            // top scaffold
+        [860, 420, 105], [880, 385, 95], [895, 350, 85],   // stone stairs on the right
+        [840, 315, 160]             // ledge before the barred gate
+      ],
+      enemies: []
+    },
+    {
+      // Above the Infernal Forge: the courtyard of a burning citadel, its
+      // towers black against the smoke. The painting is the level: a stone
+      // plaza with the gatehouse roof, a low rubble wall and a broken pillar
+      // to stand on. You pop up beside a dark shaft in the plaza; drop back
+      // down it to land on the forge's top scaffold. Walk west into the
+      // Rune Ramparts. Empty for now.
+      name: "Burning Citadel",
+      exits: { left: 23 },
+      backdrop: "citadel",
+      paintedLevel: true,
+      paintOffsetY: -20,            // lifts the art so the plaza sits on the ground line
+      oneWay: true,
+      width: 1039,
+      ground: [[0, 560], [620, 1039]],
+      dropPit: { pit: 0, to: 21 },  // a shaft in the plaza back down to the forge
+      entryBelowX: 632,             // climbing up from the forge: pop up just east of the shaft
+      platforms: [
+        [0, 315, 118],              // gatehouse roof (double jump)
+        [395, 425, 75],             // low rubble wall
+        [830, 360, 42],             // broken pillar
+        [880, 400, 110]             // rubble heap, right
+      ],
+      enemies: []
+    },
+    {
+      // West of the Burning Citadel: its outer ramparts, towers carved with
+      // glowing runes, chains hanging from the walls and lava pouring down
+      // the rocks. The painting is the level: the plaza floor, a cracked
+      // slab jutting out on the left, a rock shelf in the middle and stone
+      // stairs up to a ledge on the right. Walk east to go back. Walk west
+      // off the end of the cracked slab into the Molten Harbor (from the
+      // floor below it, the west end is a wall). Empty for now.
+      name: "Rune Ramparts",
+      exits: { right: 22, left: 24 },
+      leftExitMaxY: 342,            // the way west is off the slab only
+      hintY: { left: 342 },         // so its arrow sits over the slab
+      entryLeft: { x: 30, y: 342 }, // back from the harbour: onto the slab
+      backdrop: "ramparts",
+      paintedLevel: true,
+      paintOffsetY: -20,            // lifts the art so the plaza sits on the ground line
+      oneWay: true,
+      width: 1039,
+      ground: [[0, 1039]],
+      platforms: [
+        [0, 342, 255],              // cracked slab, left
+        [440, 392, 115],            // rock shelf in the middle
+        [870, 432, 70], [890, 395, 70],   // stone stairs, right
+        [845, 352, 130]             // ledge at the top of the stairs
+      ],
+      enemies: []
+    },
+    {
+      // West of the Rune Ramparts: a ruined harbour on a sea of lava, with
+      // cranes, wrecked burning ships and a volcano pouring lava into the
+      // bay. The painting is the level: the wooden pier along the front,
+      // two broken jetties out over the lava, crates and a broken wall on the
+      // left, and stone stairs up to a landing on the right, where you
+      // arrive from the ramparts' slab. Walk east off the landing to go back.
+      // Empty for now.
+      name: "Molten Harbor",
+      exits: { right: 23, left: 25 },
+      backdrop: "harbor",
+      paintedLevel: true,
+      paintOffsetY: -14,            // lifts the art so the front pier sits on the ground line
+      oneWay: true,
+      width: 1039,
+      ground: [[0, 1039]],
+      entryRight: { x: 975, y: 386 },   // from the ramparts' slab: onto the landing at the top of the stairs
+      // the stone stairs on the right: one slope you walk up and down
+      slope: [[806, 470], [846, 441], [886, 416], [926, 391], [960, 386], [1039, 386]],
+      platforms: [
+        [0, 396, 62],               // crates, far left
+        [115, 336, 80],             // top of the broken wall
+        [330, 391, 110],            // jetty, left
+        [668, 411, 150]             // jetty, right
+      ],
+      enemies: []
+    },
+    {
+      // West of the Molten Harbor: a burning cathedral library, stained glass
+      // aflame, books smouldering on the floor and lava pouring off the
+      // shelves. The painting is the level: the stone floor (a lava fall cuts
+      // a gap through it, so jump it), the spiral stair's lower steps on the
+      // left, a statue balcony in the middle, the bookshelf floor and the
+      // wooden gallery above it on the right. Walk east to go back. The
+      // Inferno Lord waits here by the spiral stair.
+      name: "Burning Library",
+      exits: { right: 24 },
+      boss: "lord",
+      lordX: 300,                   // where the Inferno Lord waits, by the spiral stair
+      backdrop: "library",
+      paintedLevel: true,
+      paintOffsetY: -12,            // lifts the art so its floor sits on the ground line
+      oneWay: true,
+      width: 1039,
+      ground: [[0, 640], [695, 1039]],   // the lava fall's gap: one hit, back to where you came in
+      fallTitle: "YOU BURNED", fallText: "The library's lava took you.",
+      platforms: [
+        [0, 288, 120],              // book piles on the shelves, far left
+        [160, 408, 110],            // spiral stair, bottom steps
+        [185, 363, 90],
+        [215, 318, 80],
+        [535, 325, 130],            // statue balcony
+        [710, 378, 70],             // railed landing under the lava spill
+        [760, 388, 279],            // bookshelf floor
+        [790, 250, 249]             // wooden gallery above the shelves
+      ],
       enemies: []
     }
   ];
@@ -3256,7 +3416,7 @@
                    .concat((s.shades || []).map(makeShade))
                    .concat((s.ghosts || []).map(makeGhost))
                    .concat((s.burrowers || []).map(makeBurrower)),
-        boss: s.boss === "wyrm" ? makeWyrm(s) : s.boss === "wraith" ? makeWraith(s) : s.boss === "itay" ? makeItay(s) : s.boss === "queen" ? makeQueen(s) : s.boss === "earth" ? makeEarth(s) : s.boss ? makeBoss(s.width) : null
+        boss: s.boss === "wyrm" ? makeWyrm(s) : s.boss === "wraith" ? makeWraith(s) : s.boss === "itay" ? makeItay(s) : s.boss === "queen" ? makeQueen(s) : s.boss === "earth" ? makeEarth(s) : s.boss === "lord" ? makeLord(s) : s.boss ? makeBoss(s.width) : null
       };
     });
     icicles = [];
@@ -3299,7 +3459,7 @@
     stageIndex = index;
     player.visited[mapKey(index)] = true;
     var stage = STAGES[index];
-    labBolts = []; labWaves = []; queenHearts = []; queenRollers = []; earthRocks = []; earthWaves = [];
+    labBolts = []; labWaves = []; queenHearts = []; queenRollers = []; earthRocks = []; earthWaves = []; lordEmbers = []; lordWaves = [];
     if (stage.boss === "queen" && queenMusic.preload !== "auto"){ queenMusic.preload = "auto"; queenMusic.load(); }
     if (stage.boss === "itay" && itayMusic.preload !== "auto"){ itayMusic.preload = "auto"; itayMusic.load(); }
     if (stage.boss === "wraith" && bossMusic.preload !== "auto"){ bossMusic.preload = "auto"; bossMusic.load(); }
@@ -3689,6 +3849,11 @@
     "18":   { x: 260, y: 314, w: 112, h: 56, name: "Dark Burrow",   color: "#2a1e18" },
     "19":   { x: 390, y: 314, w: 112, h: 56, name: "Deep Tunnels",  color: "#33241a" },
     "20":   { x: 390, y: 174, w: 56,  h: 56, name: "Hidden Grotto", color: "#120c0a" },
+    "21":   { x: 0,   y: -70, w: 112, h: 56, name: "Infernal Forge", color: "#6a2a12" },
+    "22":   { x: 0,   y: -140, w: 112, h: 56, name: "Burning Citadel", color: "#3a2420" },
+    "23":   { x: -130, y: -140, w: 112, h: 56, name: "Rune Ramparts", color: "#4a2418" },
+    "24":   { x: -260, y: -140, w: 112, h: 56, name: "Molten Harbor", color: "#5a2a14" },
+    "25":   { x: -390, y: -140, w: 112, h: 56, name: "Burning Library", color: "#4e2410" },
     "6":    { x: 429, y: 64,  w: 34,  h: 32, name: "",              color: "#6a2616" },
     "7":    { x: 390, y: 104, w: 112, h: 56, name: "Obsidian Gate", color: "#2f5a7a" },
     // the shadow realm, reached only through the Frozen Den's portal:
@@ -3700,7 +3865,7 @@
   // doors between rooms: [roomA, roomB, x, y, vertical]
   var MAP_DOORS = [
     ["12", "0", -9, 28, false], ["0", "1", 121, 28, false], ["1", "4", 251, 28, false], ["4", "5", 381, 28, false],
-    ["1", "boss", 186, 60, true], ["8", "boss", 121, 132, false], ["13", "8", -9, 132, false], ["5", "14", 511, 14, false], ["15", "7", 381, 132, false], ["boss", "15", 251, 120, false], ["15", "16", 316, 170, true], ["16", "17", 316, 240, true], ["17", "18", 316, 310, true], ["18", "19", 381, 342, false], ["16", "20", 381, 202, false],
+    ["1", "boss", 186, 60, true], ["8", "boss", 121, 132, false], ["13", "8", -9, 132, false], ["5", "14", 511, 14, false], ["15", "7", 381, 132, false], ["boss", "15", 251, 120, false], ["15", "16", 316, 170, true], ["16", "17", 316, 240, true], ["17", "18", 316, 310, true], ["18", "19", 381, 342, false], ["16", "20", 381, 202, false], ["0", "21", 56, -7, true], ["21", "22", 56, -77, true], ["23", "22", -9, -112, false], ["24", "23", -139, -126, false], ["25", "24", -269, -112, false],
     ["5", "6", 446, 60, true], ["6", "7", 446, 100, true],
     ["9", "10", 816, -172, true], ["10", "11", 881, -222, false]
   ];
@@ -4799,6 +4964,7 @@
     if (boss.kind === "itay"){ updateItay(dt, hitbox); return; }
     if (boss.kind === "queen"){ updateQueen(dt, hitbox); return; }
     if (boss.kind === "earth"){ updateEarth(dt, hitbox); return; }
+    if (boss.kind === "lord"){ updateLord(dt, hitbox); return; }
     var b = boss;
     b.anim += dt;
     if (b.hitFlash > 0) b.hitFlash -= dt;
@@ -4943,6 +5109,7 @@
     if (b.kind === "itay"){ drawItay(b); if (b.heart) drawTechHeart(b.heart); return; }
     if (b.kind === "queen"){ drawQueen(b); if (b.heart) drawTechHeart(b.heart); return; }
     if (b.kind === "earth"){ drawEarth(b); if (b.heart) drawTechHeart(b.heart); return; }
+    if (b.kind === "lord"){ drawLord(b); return; }
     var img = BOSS_SPRITES[bossPose(b)];
     var sx = b.x - camX;
     ctx.save();
@@ -5001,6 +5168,7 @@
     drawLabAttacks();
     drawQueenAttacks();
     drawEarthAttacks();
+    drawLordAttacks();
     drawIcicles();
     drawSouls();
     drawGhostBolts();
@@ -5043,16 +5211,17 @@
     ctx.fillStyle = "rgba(10,6,8,0.6)";
     roundRect(x - 10, y - 24, w + 20, h + 34, 10);
     ctx.fill();
-    var icy = b.kind === "wyrm", shade = b.kind === "wraith", tech = b.kind === "itay", sweet = b.kind === "queen", earthy = b.kind === "earth";
-    ctx.fillStyle = earthy ? "#f0d6b0" : sweet ? "#ffd6f0" : tech ? "#bff3ff" : icy ? "#cdeeff" : shade ? "#e6d0ff" : "#ffcf9e";
+    var icy = b.kind === "wyrm", shade = b.kind === "wraith", tech = b.kind === "itay", sweet = b.kind === "queen", earthy = b.kind === "earth", lordy = b.kind === "lord";
+    ctx.fillStyle = lordy ? "#ffc48a" : earthy ? "#f0d6b0" : sweet ? "#ffd6f0" : tech ? "#bff3ff" : icy ? "#cdeeff" : shade ? "#e6d0ff" : "#ffcf9e";
     ctx.font = "10px 'Press Start 2P', monospace";
     ctx.textAlign = "center";
-    ctx.fillText(earthy ? EARTH_NAME : sweet ? QUEEN_NAME : tech ? ITAY_NAME : icy ? WYRM_NAME : shade ? WRAITH_NAME : BOSS_NAME, VW/2, y - 8);
-    ctx.fillStyle = earthy ? "#24170e" : sweet ? "#2a1430" : tech ? "#0b1820" : icy ? "#0e1e2c" : shade ? "#1a0e2a" : "#2a1210";
+    ctx.fillText(lordy ? LORD_NAME : earthy ? EARTH_NAME : sweet ? QUEEN_NAME : tech ? ITAY_NAME : icy ? WYRM_NAME : shade ? WRAITH_NAME : BOSS_NAME, VW/2, y - 8);
+    ctx.fillStyle = lordy ? "#200a10" : earthy ? "#24170e" : sweet ? "#2a1430" : tech ? "#0b1820" : icy ? "#0e1e2c" : shade ? "#1a0e2a" : "#2a1210";
     roundRect(x, y, w, h, 4); ctx.fill();
     var pct = b.hp / b.maxHp;
     var g = ctx.createLinearGradient(x, 0, x + w, 0);
-    if (earthy){ g.addColorStop(0, "#7a4a22"); g.addColorStop(1, "#ffb060"); }
+    if (lordy){ g.addColorStop(0, "#5a1a3a"); g.addColorStop(0.6, "#e0401c"); g.addColorStop(1, "#ffc040"); }
+    else if (earthy){ g.addColorStop(0, "#7a4a22"); g.addColorStop(1, "#ffb060"); }
     else if (sweet){ g.addColorStop(0, "#ff8ad0"); g.addColorStop(0.5, "#ffe08a"); g.addColorStop(1, "#8ad8ff"); }
     else if (tech){ g.addColorStop(0, "#ff8a2a"); g.addColorStop(1, "#4fe6ff"); }
     else if (icy){ g.addColorStop(0, "#3aa8ff"); g.addColorStop(1, "#c8f4ff"); }
@@ -5131,7 +5300,7 @@
     if (b.shockT > 0) b.shockT -= dt;
     if (!fieldOn() || b.shockT > 0 || b.state === "waiting" || b.state === "intro" || b.state === "rise" || b.state === "dead" || b.hp <= 0) return;
     if (b.alpha !== undefined && b.alpha < 0.5) return;
-    var box = b.kind === "wyrm" ? wyrmBox(b) : b.kind === "wraith" ? wraithBox(b) : b.kind === "itay" ? itayBox(b) : b.kind === "queen" ? queenBox(b) : b.kind === "earth" ? earthBox(b) : bossBox(b);
+    var box = b.kind === "wyrm" ? wyrmBox(b) : b.kind === "wraith" ? wraithBox(b) : b.kind === "itay" ? itayBox(b) : b.kind === "queen" ? queenBox(b) : b.kind === "earth" ? earthBox(b) : b.kind === "lord" ? lordBox(b) : bossBox(b);
     if (!fieldTouches(box)) return;
     b.shockT = SHOCK_T;
     zapTo(box.x + box.w / 2, box.y + box.h / 2);
@@ -5140,6 +5309,7 @@
     else if (b.kind === "itay") damageItay(b);
     else if (b.kind === "queen") damageQueen(b);
     else if (b.kind === "earth") damageEarth(b);
+    else if (b.kind === "lord") damageLord(b);
     else damageBoss(b, 1, 22);
   }
   function updateForceField(dt){
@@ -5804,6 +5974,271 @@
       ctx.fillStyle = g2;
       ctx.beginPath(); ctx.moveTo(sx - 20, GROUND_Y);
       ctx.quadraticCurveTo(sx - 6 * s.dir, GROUND_Y - 46 * flick, sx + 16 * s.dir, GROUND_Y);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // ---------- Boss: the Inferno Lord (Burning Library) ----------
+  // A crowned demon in armour and a tattered cloak, with spider legs tipped
+  // with tridents. He waits among the burning shelves until you come in,
+  // roars, then floats you down (his cloak drags clear of the floor, so the
+  // lava fall's gap is nothing to him) and picks from three moves:
+  //   slash  - he crouches, claws drawn back (the tell), then lunges and
+  //            rakes a sweep of fire in front of him. Keep out of reach,
+  //            then hit him while he straightens up.
+  //   breath - he rears back with his mouth glowing (the tell), then breathes
+  //            a gout of flame in front of him. Get behind him or far away;
+  //            he stands there smoking afterwards (your opening). Below half
+  //            health he also spits embers along the floor: jump them.
+  //   dive   - he rises up into the air, drifts over you (his shadow shows
+  //            where), then drops claws first, sending a wave of fire each
+  //            way along the floor. Jump the waves, then hit him.
+  // Below half health he's quicker and burns hotter. Beaten, he staggers,
+  // collapses and lies in a heap of armour and broken legs.
+  var LORD_HP = 24;
+  var LORD_NAME = "INFERNO LORD";
+  var LORD_S = 1.12;
+  var LORD_SPRITES = {};
+  [["idle0", 0.461], ["idle1", 0.459], ["float", 0.383],
+   ["slash0", 0.493], ["slash1", 0.407], ["slash2", 0.353], ["slash3", 0.402],
+   ["breath0", 0.468], ["breath1", 0.297], ["breath2", 0.45],
+   ["defeat0", 0.453], ["defeat1", 0.408], ["defeat2", 0.539]].forEach(function(f){
+    LORD_SPRITES[f[0]] = loadArt("assets/lord_" + f[0] + ".webp", { ax: f[1] });
+  });
+  var lordEmbers = [], lordWaves = [];
+
+  function makeLord(stage){
+    return {
+      kind: "lord", x: stage.lordX || 300, y: GROUND_Y, vx: 0, facing: 1, lift: 0,
+      hp: LORD_HP, maxHp: LORD_HP, phase2: false,
+      state: "waiting", t: 0, anim: 0, nextAttackIn: 40, fired: 0,
+      hitFlash: 0, invuln: 0, dead_t: 0
+    };
+  }
+  function lordBox(b){ return rect(b.x - 40, b.y - b.lift - 186, 80, 182); }
+  function lordState(b, s){
+    b.state = s; b.t = 0; b.fired = 0;
+    if (s === "intro") SFX.play("roar");
+    if (s === "slash") SFX.play("swing", 0.5);
+    if (s === "breath") SFX.play("roar", 0.6);
+  }
+  function lordSparks(x, y, n, power, cols){
+    for (var i = 0; i < n; i++){
+      var ang = Math.random() * Math.PI * 2, sp = 1 + Math.random() * power, life = 18 + Math.random() * 26;
+      explosionParticles.push({ x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1.2,
+        life: life, maxLife: life, size: 1.6 + Math.random() * 3, color: (cols || ["255,200,90", "255,110,40", "120,40,70"])[i % 3] });
+    }
+  }
+  function damageLord(b){
+    b.hp -= 1; b.invuln = 20; b.hitFlash = 10;
+    SFX.play(b.hp <= 0 ? "bossDeath" : "bossHit");
+    shake = Math.max(shake, 6);
+    impact(b.hp <= 0 ? 14 : 4, b.hp <= 0 ? [90, 40, 260] : 45);
+    lordSparks(b.x, b.y - b.lift - 110, 10, 3);
+    if (!b.phase2 && b.hp <= b.maxHp / 2){ b.phase2 = true; shake = 14; lordSparks(b.x, b.y - 100, 40, 6); SFX.play("roar"); }
+    if (b.hp <= 0){
+      b.hp = 0; lordState(b, "dead");
+      lordEmbers = []; lordWaves = [];
+      shake = 22; lordSparks(b.x, b.y - 90, 60, 7);
+    }
+  }
+  // the flame he breathes: from his mouth out in front of him
+  function lordFlameBox(b){
+    var reach = b.phase2 ? 230 : 190;
+    return rect(b.facing > 0 ? b.x + 30 : b.x - 30 - reach, b.y - 124, reach, 108);
+  }
+  function lordSlashBox(b){ return rect(b.facing > 0 ? b.x : b.x - 140, b.y - 150, 140, 130); }
+
+  function updateLord(dt, hitbox){
+    var b = boss;
+    b.anim += dt;
+    if (b.hitFlash > 0) b.hitFlash -= dt;
+    if (b.invuln > 0) b.invuln -= dt;
+    updateLordAttacks(dt, hitbox);
+    if (b.state === "dead"){
+      b.dead_t += dt;
+      b.lift = Math.max(0, b.lift - 6 * dt);
+      if (b.dead_t > 60 && b.dead_t < 64){ shake = Math.max(shake, 10); SFX.play("slam"); lordSparks(b.x, GROUND_Y - 10, 30, 4, ["120,100,110", "255,140,60", "60,40,50"]); }
+      if (b.dead_t > 70 && Math.random() < 0.06 * dt) lordSparks(b.x + (Math.random() - 0.5) * 120, GROUND_Y - 20, 2, 1.5);
+      return;
+    }
+    var mul = b.phase2 ? 1.3 : 1;
+    var pcx = player.x + player.w / 2;
+    function faceP(){ if (Math.abs(pcx - b.x) > 12) b.facing = pcx > b.x ? 1 : -1; }
+    b.t += dt;
+    switch (b.state){
+      case "waiting":           // standing among the shelves until you come in
+        faceP();
+        if (Math.abs(pcx - b.x) < 560 && gameState === "playing") lordState(b, "intro");
+        break;
+      case "intro":             // a roar with his mouth aflame
+        faceP();
+        if (b.t < 50) shake = Math.max(shake, 6);
+        if (b.t > 70){ lordState(b, "walk"); b.nextAttackIn = 30; }
+        break;
+      case "walk":              // floats after you
+        faceP();
+        var dist = Math.abs(pcx - b.x), want = dist > 220 ? 1 : dist < 120 ? -1 : 0;
+        b.vx = want * b.facing * 1.9 * mul;
+        b.x += b.vx * dt;
+        b.lift += ((Math.abs(b.vx) > 0.1 ? 14 : 0) - b.lift) * Math.min(1, 0.15 * dt);
+        if (b.t > b.nextAttackIn){
+          var r = Math.random();
+          if (dist < 200 && r < 0.45) lordState(b, "slash");
+          else if (r < 0.75) lordState(b, "breath");
+          else lordState(b, "rise");
+        }
+        break;
+      case "slash":
+        faceP();
+        b.lift = Math.max(0, b.lift - 3 * dt);
+        var wind = b.phase2 ? 20 : 30;
+        if (b.t >= wind && b.t < wind + 10) b.x += b.facing * 5 * mul * dt;      // the lunge
+        if (b.t >= wind + 6 && !b.fired){ b.fired = 1; SFX.play("swing"); SFX.play("fireball", 0.5); }
+        if (b.t >= wind + 6 && b.t < wind + 20 && intersects(player, lordSlashBox(b))) hurtPlayer(b.x, "The Inferno Lord raked you with fire.");
+        if (b.t > wind + 26){ lordState(b, "recover"); }
+        break;
+      case "breath":
+        b.lift = Math.max(0, b.lift - 3 * dt);
+        var tell = b.phase2 ? 26 : 36, len = b.phase2 ? 50 : 40;
+        if (b.t < tell) faceP();
+        if (b.t >= tell && !b.fired){
+          b.fired = 1; SFX.play("breath");
+          if (b.phase2) for (var k = 0; k < 3; k++) lordEmbers.push({ x: b.x + b.facing * 60, y: GROUND_Y - 16, vx: b.facing * (4.2 + k * 1.1), t: -k * 10 });
+        }
+        if (b.t >= tell && b.t < tell + len){
+          var fb = lordFlameBox(b);
+          if (Math.random() < 0.7 * dt) explosionParticles.push({ x: b.x + b.facing * (60 + Math.random() * fb.w), y: b.y - 70 - Math.random() * 40,
+            vx: b.facing * (1 + Math.random() * 2), vy: 1 + Math.random() * 2, life: 24, maxLife: 24, size: 2 + Math.random() * 3, color: "255,170,60" });
+          if (intersects(player, fb)) hurtPlayer(b.x, "The Inferno Lord burned you to ash.");
+        }
+        if (b.t > tell + len + 30) lordState(b, "recover");
+        break;
+      case "rise":              // up into the air, drifting over you
+        b.lift = Math.min(170, b.lift + 5 * dt);
+        b.x += Math.max(-3.4, Math.min(3.4, (pcx - b.x) * 0.06)) * mul * dt;
+        if (b.t > (b.phase2 ? 50 : 66)){ lordState(b, "dive"); SFX.play("leap"); }
+        break;
+      case "dive":
+        b.lift = Math.max(0, b.lift - 16 * dt);
+        if (b.lift <= 0 && !b.fired){
+          b.fired = 1;
+          SFX.play("slam"); shake = Math.max(shake, 16); buzz([60, 30, 90]);
+          lordWaves.push({ x: b.x - 50, dir: -1, t: 0 }, { x: b.x + 50, dir: 1, t: 0 });
+          lordSparks(b.x, GROUND_Y - 8, 30, 5);
+        }
+        if (b.t < 30 && intersects(player, lordBox(b))) hurtPlayer(b.x, "The Inferno Lord came down on you.");
+        if (b.fired && b.t > 16) lordState(b, "recover");
+        break;
+      case "recover":           // straightening up: the opening
+        b.lift = Math.max(0, b.lift - 3 * dt);
+        if (b.t > (b.phase2 ? 30 : 46)){ lordState(b, "walk"); b.nextAttackIn = (30 + Math.random() * 40) / mul; }
+        break;
+    }
+    b.x = Math.max(70, Math.min(WORLD_W - 70, b.x));
+
+    var awake = b.state !== "waiting";
+    var box = lordBox(b);
+    if (awake && b.invuln <= 0){
+      if (hitbox && intersects(hitbox, box)){ damageLord(b); noteHit(); }
+      else if (player.superMode && intersects(player, box)) damageLord(b);
+    }
+    if (awake && b.state !== "dead" && b.state !== "rise" && intersects(player, box)) hurtPlayer(b.x, "The Inferno Lord seared you.");
+  }
+
+  function updateLordAttacks(dt, hitbox){
+    for (var i = lordEmbers.length - 1; i >= 0; i--){
+      var e = lordEmbers[i];
+      e.t += dt;
+      if (e.t < 0) continue;
+      e.x += e.vx * dt;
+      var eb = rect(e.x - 12, e.y - 12, 24, 24);
+      var gone = e.x < -40 || e.x > WORLD_W + 40;
+      if (!gone && hitbox && intersects(hitbox, eb)){ gone = true; SFX.play("swat"); lordSparks(e.x, e.y, 8, 2); }
+      else if (!gone && intersects(player, eb)){ gone = true; hurtPlayer(e.x, "An ember of the Inferno Lord burned you."); }
+      if (gone) lordEmbers.splice(i, 1);
+    }
+    for (var j = lordWaves.length - 1; j >= 0; j--){
+      var w = lordWaves[j];
+      w.t += dt; w.x += w.dir * 6.4 * (boss && boss.phase2 ? 1.2 : 1) * dt;
+      if (intersects(player, rect(w.x - 16, GROUND_Y - 34, 32, 34))) hurtPlayer(w.x, "The Inferno Lord's fire wave caught you.");
+      if (w.x < -40 || w.x > WORLD_W + 40) lordWaves.splice(j, 1);
+    }
+  }
+
+  function lordPose(b){
+    switch (b.state){
+      case "waiting": return Math.floor(b.anim * 0.03) % 2 ? "idle1" : "idle0";
+      case "intro": return b.t < 60 ? "breath0" : "idle0";
+      case "walk": return Math.abs(b.vx) > 0.1 ? "float" : (Math.floor(b.anim * 0.03) % 2 ? "idle1" : "idle0");
+      case "slash": var wind = b.phase2 ? 20 : 30; return b.t < wind * 0.5 ? "slash0" : b.t < wind ? "slash1" : b.t < wind + 18 ? "slash2" : "slash3";
+      case "breath": var tell = b.phase2 ? 26 : 36, len = b.phase2 ? 50 : 40; return b.t < tell ? "breath0" : b.t < tell + len ? "breath1" : "breath2";
+      case "rise": return "float";
+      case "dive": return "slash2";
+      case "recover": return "slash3";
+      case "dead": return b.dead_t < 40 ? "defeat0" : b.dead_t < 62 ? "defeat1" : "defeat2";
+    }
+    return "idle0";
+  }
+  function drawLord(b){
+    var key = lordPose(b), img = LORD_SPRITES[key], S = LORD_S;
+    var sx = b.x - camX;
+    if (sx < -260 || sx > VW + 260 || !img || !img.ready) return;
+    // his shadow on the floor while he's up in the air
+    if (b.lift > 20 && b.state !== "dead"){
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0," + Math.min(0.5, b.lift / 300).toFixed(2) + ")";
+      ctx.beginPath(); ctx.ellipse(sx, GROUND_Y - 2, 46 - b.lift * 0.08, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    var w = img.naturalWidth * S, h = img.naturalHeight * S;
+    var bob = b.state === "walk" || b.state === "rise" ? Math.sin(b.anim * 0.08) * 4 : 0;
+    ctx.save();
+    // a glow in his mouth and chest while he winds up the breath
+    if (b.state === "breath" && b.t < (b.phase2 ? 26 : 36)){
+      var gg = ctx.createRadialGradient(sx + b.facing * 20, b.y - 130, 4, sx + b.facing * 20, b.y - 130, 80);
+      gg.addColorStop(0, "rgba(255,170,60," + (0.35 + 0.2 * Math.sin(b.t * 0.6)).toFixed(2) + ")");
+      gg.addColorStop(1, "rgba(255,100,30,0)");
+      ctx.fillStyle = gg; ctx.fillRect(sx - 100, b.y - 230, 200, 200);
+    }
+    var jit = (b.state === "slash" && b.t < (b.phase2 ? 20 : 30)) || b.state === "intro" ? (Math.random() - 0.5) * 3 : 0;
+    ctx.translate(sx + jit, b.y + 6 - b.lift + bob);
+    if (b.facing < 0) ctx.scale(-1, 1);
+    // a fiery rim so his dark armour reads against the busy burning library
+    if (b.state !== "dead"){ ctx.shadowColor = "rgba(255,120,40,0.85)"; ctx.shadowBlur = 12; }
+    if (b.hitFlash > 0) ctx.filter = "brightness(1.9) saturate(0.6)";
+    else if (b.state === "dead" && b.dead_t > 62) ctx.filter = "brightness(0.8)";
+    else ctx.filter = "brightness(1.15)";
+    ctx.drawImage(img, -w * img.ax, -h, w, h);
+    ctx.restore();
+    if (b.phase2 && b.state !== "dead"){
+      var g = ctx.createRadialGradient(sx, b.y - b.lift - 100, 6, sx, b.y - b.lift - 100, 80);
+      g.addColorStop(0, "rgba(255,120,40,0.22)"); g.addColorStop(1, "rgba(255,80,30,0)");
+      ctx.fillStyle = g; ctx.fillRect(sx - 80, b.y - b.lift - 180, 160, 160);
+    }
+  }
+  function drawLordAttacks(){
+    for (var i = 0; i < lordEmbers.length; i++){
+      var e = lordEmbers[i];
+      if (e.t < 0) continue;
+      var ex = e.x - camX;
+      for (var k = 1; k <= 4; k++){
+        ctx.fillStyle = "rgba(255," + (170 - k * 25) + ",60," + (0.35 - k * 0.07).toFixed(2) + ")";
+        ctx.beginPath(); ctx.arc(ex - e.vx * k * 1.8, e.y, 10 * (1 - k * 0.15), 0, Math.PI * 2); ctx.fill();
+      }
+      var g = ctx.createRadialGradient(ex, e.y, 1, ex, e.y, 14);
+      g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(0.4, "rgba(255,170,60,0.95)"); g.addColorStop(1, "rgba(255,80,20,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, e.y, 14, 0, Math.PI * 2); ctx.fill();
+    }
+    for (var j = 0; j < lordWaves.length; j++){
+      var s = lordWaves[j], sx = s.x - camX, flick = 0.8 + 0.2 * Math.sin(s.t * 0.9);
+      var g2 = ctx.createLinearGradient(0, GROUND_Y - 44, 0, GROUND_Y);
+      g2.addColorStop(0, "rgba(255,120,40,0)");
+      g2.addColorStop(0.5, "rgba(255,110,30," + (0.85 * flick).toFixed(2) + ")");
+      g2.addColorStop(1, "rgba(255,230,140,0.95)");
+      ctx.fillStyle = g2;
+      ctx.beginPath(); ctx.moveTo(sx - 20, GROUND_Y);
+      ctx.quadraticCurveTo(sx - 6 * s.dir, GROUND_Y - 50 * flick, sx + 16 * s.dir, GROUND_Y);
       ctx.closePath(); ctx.fill();
     }
   }
@@ -7250,17 +7685,19 @@
       ctx.lineTo(sx - 4, top + 8); ctx.lineTo(sx + w * 0.12, top + 2); ctx.lineTo(sx + w * 0.3, top + 6);
       ctx.lineTo(sx + w * 0.5, top); ctx.lineTo(sx + w * 0.7, top + 5); ctx.lineTo(sx + w * 0.88, top + 1);
       ctx.lineTo(sx + w + 4, top + 8); ctx.lineTo(sx + w + 4, VH); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "rgba(235,248,255,0.95)"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+      // a frosty rim on ice; on stone (the Burning Citadel) a lip of glowing cracks
+      ctx.strokeStyle = icy ? "rgba(235,248,255,0.95)" : "rgba(255,130,50,0.85)"; ctx.lineWidth = icy ? 3 : 2; ctx.lineJoin = "round";
       ctx.beginPath(); ctx.moveTo(sx - 10, top + 10); ctx.lineTo(sx - 4, top + 8); ctx.lineTo(sx + w * 0.12, top + 2); ctx.lineTo(sx + w * 0.3, top + 6);
       ctx.lineTo(sx + w * 0.5, top); ctx.lineTo(sx + w * 0.7, top + 5); ctx.lineTo(sx + w * 0.88, top + 1); ctx.lineTo(sx + w + 4, top + 8); ctx.lineTo(sx + w + 10, top + 10); ctx.stroke();
       ctx.fillStyle = "rgba(210,236,250,0.9)";
-      [[0.0, 18], [0.06, 11], [0.94, 14], [1.0, 20]].forEach(function(ic){
+      if (icy) [[0.0, 18], [0.06, 11], [0.94, 14], [1.0, 20]].forEach(function(ic){
         var ix = sx - 4 + (w + 8) * ic[0], iy = top + 8;
         ctx.beginPath(); ctx.moveTo(ix - 4, iy); ctx.lineTo(ix + 4, iy); ctx.lineTo(ix, iy + ic[1]); ctx.closePath(); ctx.fill();
       });
     } else ctx.fillRect(sx, GROUND_Y, w, VH - GROUND_Y);
     var hg = ctx.createRadialGradient(sx + w/2, GROUND_Y, 4, sx + w/2, GROUND_Y, w);
-    hg.addColorStop(0, icy ? "rgba(120,200,255,0.2)" : "rgba(120,40,255,0.18)");
+    var stoneLip = STAGES[stageIndex].paintedLevel && !icy;
+    hg.addColorStop(0, icy ? "rgba(120,200,255,0.2)" : stoneLip ? "rgba(255,110,40,0.22)" : "rgba(120,40,255,0.18)");
     hg.addColorStop(1, "rgba(120,40,255,0)");
     ctx.fillStyle = hg;
     ctx.fillRect(sx - w/2, GROUND_Y - w, w*2, w + 70);
@@ -8464,6 +8901,8 @@
       return forHint || player.y + player.h <= cg.shelf + 12;     // only off the shelf, not the cave floor below
     }
     if (st.crystalBehind && side === "right") return !!player.crystalGone;
+    // an exit that only opens from up on a ledge (the Rune Ramparts' slab)
+    if (side === "left" && st.leftExitMaxY !== undefined) return forHint || player.y + player.h <= st.leftExitMaxY + 12;
     return true;
   }
   function updateCrystalGate(dt, hitbox){
