@@ -696,6 +696,7 @@
     if (b.kind === "wyrm") return wyrmMusic;
     if (b.kind === "brute") return b.state === "waiting" ? null : wyrmMusic;
     if (b.kind === "bells") return b.state === "waiting" ? null : bossMusic;
+    if (b.kind === "reaper") return b.state === "waiting" ? null : wyrmMusic;
     if (b.kind === "itay") return itayMusic;
     if (b.kind === "queen") return queenMusic;
     if (b.kind === "king") return kingMusic;
@@ -991,9 +992,15 @@
   // mode. Remove for the final version along with god mode (this block,
   // TEST_STAGE in startGame/the title screen, and jumpToStage).
   function readTestStage(){
-    var m = /[?&]stage=([^&]+)/.exec(location.search);
-    if (!m) return null;
-    var v = decodeURIComponent(m[1]).trim().toLowerCase();
+    // ?stage=grotto, or #stage-grotto (the form that survives in an artifact
+    // link: words joined with hyphens, e.g. #stage-toxic-sump)
+    var m = /[?&]stage=([^&]+)/.exec(location.search), v;
+    if (m) v = decodeURIComponent(m[1]).trim().toLowerCase();
+    else {
+      var h = /^#stage-([a-z0-9-]+)$/i.exec(location.hash || "");
+      if (!h) return null;
+      v = h[1].toLowerCase().replace(/-/g, " ");
+    }
     if (v === "0") return PROLOGUE_STAGE;
     if (/^\d+$/.test(v)){ var n = parseInt(v, 10) - 1; return n >= 0 && n < PROLOGUE_STAGE ? n : null; }
     for (var i = 0; i < STAGES.length; i++){
@@ -1119,7 +1126,10 @@
    ["sewer_bridge", "assets/sewer_bridge_background.jpg", 580 / 540, 0, "6,10,4"],
    ["sewer_hall", "assets/sewer_hall_background.jpg", 580 / 540, 0, "6,10,4"],
    ["sewer_pump", "assets/sewer_pump_background.jpg", 580 / 540, 0, "6,10,4"],
-   ["sewer_drain", "assets/sewer_drain_background.jpg", 580 / 540, 0, "6,10,4"]].forEach(function(d){
+   ["sewer_drain", "assets/sewer_drain_background.jpg", 580 / 540, 0, "6,10,4"],
+
+   // the Clockwork Hall: drawn 1:1 with the world too
+   ["clockwork", "assets/clockwork_background.jpg", 580 / 540, 0, "10,8,4"]].forEach(function(d){
     var im = new Image();
     var entry = { img: im, ready: false, w: 0, h: 0, dim: d[3], frost: !d[4], dimRGB: d[4] };
     im.onload = function(){
@@ -2415,7 +2425,7 @@
       // masked puppet knight strung up on red silk: it waits on the right
       // until you come close. Walk west to go back.
       name: "Bell Tower",
-      exits: { left: 22 },
+      exits: { left: 22, right: 33 },
       backdrop: "belltower",
       paintedLevel: true,
       paintOffsetY: 8,              // lowers the art so its walkway sits on the ground line
@@ -2589,6 +2599,36 @@
       enemies: [],
       pool: { x0: 180, x1: 820, y: 504 },     // the goo's surface, and how far the oozers swim in it
       oozers: [[600, 504], [400, 504]]
+    },
+    {
+      // [33] East of the Bell Tower: the clockwork hall that drives its
+      // bells, a misty gallery of great clock faces, gears, chains and
+      // pendulums. Its painting is the level: an iron walkway along the
+      // floor, two railed balconies on each side, a platform hung on chains
+      // left of centre, and two more hung one above the other in the middle.
+      // Lair of the Brass Reaper, a small, quick bronze automaton with a
+      // sickle blade on each arm: it waits on the right until you come close.
+      // Walk west to go back.
+      name: "Clockwork Hall",
+      exits: { left: 27 },
+      backdrop: "clockwork",
+      paintedLevel: true,
+      paintOffsetY: -17,            // lifts the art so its walkway sits on the ground line
+      oneWay: true,
+      width: 1039,
+      boss: "reaper",
+      reaperX: 780,                 // where the Brass Reaper waits
+      ground: [[0, 1039]],
+      platforms: [
+        [55, 313, 195],             // lower balcony, left
+        [50, 163, 170],             // upper balcony, left
+        [332, 235, 136],            // the platform hung on chains, left of centre
+        [556, 355, 138],            // the lower hanging platform, middle
+        [556, 137, 138],            // the upper hanging platform, middle
+        [790, 313, 185],            // lower balcony, right
+        [818, 165, 177]             // upper balcony, right
+      ],
+      enemies: []
     }
   ];
 
@@ -4458,7 +4498,7 @@
                    .concat((s.oozers || []).map(makeOozer))
                    .concat((s.brutes || []).map(makeWalker("brute")))
                    .concat((s.stalkers || []).map(makeWalker("stalker"))),
-        boss: s.boss === "wyrm" ? makeWyrm(s) : s.boss === "wraith" ? makeWraith(s) : s.boss === "itay" ? makeItay(s) : s.boss === "queen" ? makeQueen(s) : s.boss === "earth" ? makeEarth(s) : s.boss === "brute" ? makeBrute(s) : s.boss === "lord" ? makeLord(s) : s.boss === "bells" ? makeBells(s) : s.boss === "king" ? makeKing(s) : s.boss ? makeBoss(s.width) : null
+        boss: s.boss === "wyrm" ? makeWyrm(s) : s.boss === "wraith" ? makeWraith(s) : s.boss === "itay" ? makeItay(s) : s.boss === "queen" ? makeQueen(s) : s.boss === "earth" ? makeEarth(s) : s.boss === "brute" ? makeBrute(s) : s.boss === "lord" ? makeLord(s) : s.boss === "bells" ? makeBells(s) : s.boss === "king" ? makeKing(s) : s.boss === "reaper" ? makeReaper(s) : s.boss ? makeBoss(s.width) : null
       };
     });
     icicles = [];
@@ -4506,7 +4546,7 @@
     player.visited[mapKey(index)] = true;
     var stage = STAGES[index];
     shells = []; mines = []; blasts = []; missiles = []; bullets = []; arrows = []; bottles = []; firePatches = []; balloons = []; poisonClouds = []; flyingAxe = null; bolts = []; beetleZaps = []; pet = null; spears = [];
-    labBolts = []; labWaves = []; queenHearts = []; queenRollers = []; earthRocks = []; earthWaves = []; lordEmbers = []; lordWaves = []; bruteSpikes = []; bellWaves = []; bellFire = []; bellDrops = []; clearKingAttacks(); sludgeWaves = [];
+    labBolts = []; labWaves = []; queenHearts = []; queenRollers = []; earthRocks = []; earthWaves = []; lordEmbers = []; lordWaves = []; bruteSpikes = []; bellWaves = []; bellFire = []; bellDrops = []; clearKingAttacks(); sludgeWaves = []; reaperWaves = [];
     if (stage.boss === "queen" && queenMusic.preload !== "auto"){ queenMusic.preload = "auto"; queenMusic.load(); }
     if (stage.boss === "king" && kingMusic.preload !== "auto"){ kingMusic.preload = "auto"; kingMusic.load(); }
     if (stage.boss === "itay" && itayMusic.preload !== "auto"){ itayMusic.preload = "auto"; itayMusic.load(); }
@@ -4790,7 +4830,7 @@
   var CANNON_COOLDOWN = 40, SHELL_SPEED = 11, SHELL_RANGE = 560;
   function bossHitBox(b){
     if (b.kind === "king") return kingBox(b);
-    return b.kind === "wyrm" ? wyrmBox(b) : b.kind === "wraith" ? wraithBox(b) : b.kind === "itay" ? itayBox(b) : b.kind === "queen" ? queenBox(b) : b.kind === "earth" ? earthBox(b) : b.kind === "brute" ? bruteBox(b) : b.kind === "lord" ? lordBox(b) : b.kind === "bells" ? bellsBox(b) : bossBox(b);
+    return b.kind === "wyrm" ? wyrmBox(b) : b.kind === "wraith" ? wraithBox(b) : b.kind === "itay" ? itayBox(b) : b.kind === "queen" ? queenBox(b) : b.kind === "earth" ? earthBox(b) : b.kind === "brute" ? bruteBox(b) : b.kind === "lord" ? lordBox(b) : b.kind === "bells" ? bellsBox(b) : b.kind === "reaper" ? reaperBox(b) : bossBox(b);
   }
   function cannonHand(){
     var set = player.superMode ? "fire" : player.human ? "human" : "player";
@@ -6624,6 +6664,7 @@
     "21":   { x: 0,   y: -70, w: 112, h: 56, name: "Infernal Forge", color: "#6a2a12" },
     "22":   { x: 0,   y: -140, w: 112, h: 56, name: "Burning Citadel", color: "#3a2420" },
     "27":   { x: 130, y: -140, w: 112, h: 56, name: "Bell Tower", color: "#4a2a2a" },
+    "33":   { x: 260, y: -140, w: 112, h: 56, name: "Clockwork Hall", color: "#4a3a1e" },
     "23":   { x: -130, y: -140, w: 112, h: 56, name: "Rune Ramparts", color: "#4a2418" },
     "24":   { x: -260, y: -140, w: 112, h: 56, name: "Molten Harbor", color: "#5a2a14" },
     "25":   { x: -390, y: -140, w: 112, h: 56, name: "Burning Library", color: "#4e2410" },
@@ -6644,7 +6685,7 @@
   // doors between rooms: [roomA, roomB, x, y, vertical]
   var MAP_DOORS = [
     ["12", "0", -9, 28, false], ["0", "1", 121, 28, false], ["1", "4", 251, 28, false], ["4", "5", 381, 28, false],
-    ["1", "boss", 186, 60, true], ["8", "boss", 121, 132, false], ["13", "8", -9, 132, false], ["5", "14", 511, 14, false], ["15", "7", 381, 132, false], ["boss", "15", 251, 120, false], ["15", "16", 316, 170, true], ["16", "17", 316, 240, true], ["17", "18", 381, 272, false], ["18", "19", 511, 272, false], ["16", "20", 381, 202, false], ["0", "21", 56, -7, true], ["21", "22", 56, -77, true], ["23", "22", -9, -112, false], ["24", "23", -139, -126, false], ["25", "24", -269, -112, false], ["13", "26", -105, 170, true], ["22", "27", 121, -112, false],
+    ["1", "boss", 186, 60, true], ["8", "boss", 121, 132, false], ["13", "8", -9, 132, false], ["5", "14", 511, 14, false], ["15", "7", 381, 132, false], ["boss", "15", 251, 120, false], ["15", "16", 316, 170, true], ["16", "17", 316, 240, true], ["17", "18", 381, 272, false], ["18", "19", 511, 272, false], ["16", "20", 381, 202, false], ["0", "21", 56, -7, true], ["21", "22", 56, -77, true], ["23", "22", -9, -112, false], ["24", "23", -139, -126, false], ["25", "24", -269, -112, false], ["13", "26", -105, 170, true], ["22", "27", 121, -112, false], ["27", "33", 251, -112, false],
     ["17", "28", 316, 310, true], ["28", "29", 381, 342, false], ["29", "30", 511, 342, false], ["30", "31", 641, 342, false], ["28", "32", 316, 380, true],
     ["5", "6", 446, 60, true], ["6", "7", 446, 100, true],
     ["9", "10", 816, -172, true], ["10", "11", 881, -222, false]
@@ -7880,6 +7921,7 @@
     if (boss.kind === "earth"){ updateEarth(dt, hitbox); return; }
     if (boss.kind === "brute"){ updateBrute(dt, hitbox); return; }
     if (boss.kind === "bells"){ updateBells(dt, hitbox); return; }
+    if (boss.kind === "reaper"){ updateReaper(dt, hitbox); return; }
     if (boss.kind === "lord"){ updateLord(dt, hitbox); return; }
     if (boss.kind === "king"){ updateKing(dt, hitbox); return; }
     var b = boss;
@@ -8028,6 +8070,7 @@
     if (b.kind === "earth"){ drawEarth(b); if (b.heart) drawTechHeart(b.heart); return; }
     if (b.kind === "brute"){ drawBrute(b); return; }
     if (b.kind === "bells"){ drawBells(b); return; }
+    if (b.kind === "reaper"){ drawReaper(b); return; }
     if (b.kind === "lord"){ drawLord(b); return; }
     if (b.kind === "king"){ drawKing(b); return; }
     var img = BOSS_SPRITES[bossPose(b)];
@@ -8090,6 +8133,7 @@
     drawEarthAttacks();
     drawBruteAttacks();
     drawBellsAttacks();
+    drawReaperAttacks();
     drawLordAttacks();
     drawKingAttacks();
     drawSludgeWaves();
@@ -8135,11 +8179,11 @@
     ctx.fillStyle = "rgba(10,6,8,0.6)";
     roundRect(x - 10, y - 24, w + 20, h + 34, 10);
     ctx.fill();
-    var icy = b.kind === "wyrm" || b.kind === "brute", shade = b.kind === "wraith", tech = b.kind === "itay", sweet = b.kind === "queen", earthy = b.kind === "earth", lordy = b.kind === "lord" || b.kind === "bells", slimy = b.kind === "king";
+    var icy = b.kind === "wyrm" || b.kind === "brute", shade = b.kind === "wraith", tech = b.kind === "itay", sweet = b.kind === "queen", earthy = b.kind === "earth", lordy = b.kind === "lord" || b.kind === "bells" || b.kind === "reaper", slimy = b.kind === "king";
     ctx.fillStyle = slimy ? "#d8f5a0" : lordy ? "#ffc48a" : earthy ? "#f0d6b0" : sweet ? "#ffd6f0" : tech ? "#bff3ff" : icy ? "#cdeeff" : shade ? "#e6d0ff" : "#ffcf9e";
     ctx.font = "10px 'Press Start 2P', monospace";
     ctx.textAlign = "center";
-    ctx.fillText(slimy ? KING_NAME : b.kind === "bells" ? BELLS_NAME : lordy ? LORD_NAME : earthy ? EARTH_NAME : sweet ? QUEEN_NAME : tech ? ITAY_NAME : b.kind === "brute" ? BRUTE_NAME : icy ? WYRM_NAME : shade ? WRAITH_NAME : BOSS_NAME, VW/2, y - 8);
+    ctx.fillText(slimy ? KING_NAME : b.kind === "reaper" ? REAPER_NAME : b.kind === "bells" ? BELLS_NAME : lordy ? LORD_NAME : earthy ? EARTH_NAME : sweet ? QUEEN_NAME : tech ? ITAY_NAME : b.kind === "brute" ? BRUTE_NAME : icy ? WYRM_NAME : shade ? WRAITH_NAME : BOSS_NAME, VW/2, y - 8);
     ctx.fillStyle = slimy ? "#141c0a" : lordy ? "#200a10" : earthy ? "#24170e" : sweet ? "#2a1430" : tech ? "#0b1820" : icy ? "#0e1e2c" : shade ? "#1a0e2a" : "#2a1210";
     roundRect(x, y, w, h, 4); ctx.fill();
     var pct = b.hp / b.maxHp;
@@ -8225,7 +8269,7 @@
     if (b.shockT > 0) b.shockT -= dt;
     if (!fieldOn() || b.shockT > 0 || b.state === "waiting" || b.state === "intro" || b.state === "rise" || b.state === "dead" || b.hp <= 0) return;
     if (b.alpha !== undefined && b.alpha < 0.5) return;
-    var box = b.kind === "wyrm" ? wyrmBox(b) : b.kind === "wraith" ? wraithBox(b) : b.kind === "itay" ? itayBox(b) : b.kind === "queen" ? queenBox(b) : b.kind === "earth" ? earthBox(b) : b.kind === "brute" ? bruteBox(b) : b.kind === "lord" ? lordBox(b) : b.kind === "bells" ? bellsBox(b) : b.kind === "king" ? kingBox(b) : bossBox(b);
+    var box = b.kind === "wyrm" ? wyrmBox(b) : b.kind === "wraith" ? wraithBox(b) : b.kind === "itay" ? itayBox(b) : b.kind === "queen" ? queenBox(b) : b.kind === "earth" ? earthBox(b) : b.kind === "brute" ? bruteBox(b) : b.kind === "lord" ? lordBox(b) : b.kind === "bells" ? bellsBox(b) : b.kind === "king" ? kingBox(b) : b.kind === "reaper" ? reaperBox(b) : bossBox(b);
     if (!fieldTouches(box)) return;
     b.shockT = SHOCK_T;
     zapTo(box.x + box.w / 2, box.y + box.h / 2);
@@ -8238,6 +8282,7 @@
     else if (b.kind === "lord") damageLord(b);
     else if (b.kind === "bells") damageBells(b);
     else if (b.kind === "king") damageKing(b);
+    else if (b.kind === "reaper") damageReaper(b);
     else damageBoss(b, 1, 22);
   }
   function updateForceField(dt){
@@ -9222,6 +9267,220 @@
         if (d.state === "fall"){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, d.y - 56); ctx.stroke(); }
         drawBellShape(x, d.y, 1, d.state === "down" ? Math.max(0, 1 - Math.max(0, d.t - 25) / 15) : 1);
       }
+    });
+  }
+
+  // ---------- The Brass Reaper (boss of the Clockwork Hall) ----------
+  // A small, quick bronze automaton with a spiked crown, white eyes and a
+  // sickle blade on each arm. It waits at the far end of the hall until you
+  // come close, raises its blades and comes for you, picking between:
+  //  - SPINNING SLASH: it crouches with its blades out (the tell), then
+  //    whirls across the floor in a ring of golden slashes (jump over it or
+  //    get up on a gantry).
+  //  - AERIAL LEAP: it crouches low (the tell), leaps in an arc to where you
+  //    stand and drives both blades into the floor: sparks fly and a slash
+  //    hits around where it lands (in phase 2, two sparks run along the
+  //    floor both ways too).
+  // Each hit makes it reel. At half health it gets faster: longer spins and
+  // two leaps in a row. Beaten, it staggers, its gears burst out and it sits
+  // down, broken.
+  var REAPER_HP = 20, REAPER_NAME = "BRASS REAPER", REAPER_WAKE_R = 380, REAPER_AX = 101;
+  var REAPER_FEET = {
+    idle: [150, 150, 150, 150, 150], move: [148, 148, 146, 147, 147], spin: [148, 150, 154, 148, 148, 149],
+    leap: [145, 145, 143, 143, 144], hurt: [139, 136, 134, 137, 135]
+  };
+  var REAPER_SPRITES = {};
+  Object.keys(REAPER_FEET).forEach(function(k){
+    REAPER_SPRITES[k] = REAPER_FEET[k].map(function(_, i){ return loadArt("assets/brass_" + k + i + ".webp"); });
+  });
+  var reaperWaves = [];
+  function makeReaper(stage){
+    return {
+      kind: "reaper", x: stage.reaperX || 1100, y: GROUND_Y, vx: 0, vy: 0, facing: -1,
+      hp: REAPER_HP, maxHp: REAPER_HP, phase2: false,
+      state: "waiting", t: 0, anim: 0, nextAttackIn: 40, fired: 0, last: "", leaps: 0,
+      tx: 0, hitFlash: 0, invuln: 0, reel: 0, dead_t: 0
+    };
+  }
+  function reaperBox(b){ return rect(b.x - 30, b.y - 120, 60, 116); }
+  function reaperState(b, st){
+    b.state = st; b.t = 0; b.fired = 0;
+    if (st === "wake"){ SFX.play("roar", 0.6); SFX.play("swing"); }
+  }
+  function reaperSparks(x, y, n, power, cols){
+    for (var i = 0; i < n; i++){
+      var ang = -Math.PI * Math.random(), sp = 1 + Math.random() * power, life = 16 + Math.random() * 22;
+      explosionParticles.push({ x: x + (Math.random() - 0.5) * 20, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        life: life, maxLife: life, size: 1.3 + Math.random() * 2, color: (cols || ["255,225,140", "255,190,80", "230,230,220"])[i % 3] });
+    }
+  }
+  function damageReaper(b){
+    b.hp -= 1; b.invuln = 16; b.hitFlash = 10; b.reel = 12;
+    SFX.play(b.hp <= 0 ? "bossDeath" : "bossHit");
+    shake = Math.max(shake, 5);
+    impact(b.hp <= 0 ? 14 : 4, b.hp <= 0 ? [90, 40, 260] : 40);
+    reaperSparks(b.x, b.y - 70, 10, 3);
+    if (!b.phase2 && b.hp <= b.maxHp / 2){ b.phase2 = true; shake = 12; reaperSparks(b.x, b.y - 70, 24, 5); SFX.play("roar", 0.7); }
+    if (b.hp <= 0){ b.hp = 0; reaperState(b, "dead"); b.y = GROUND_Y; reaperWaves = []; shake = 18; }
+  }
+  var REAPER_T = { spin: 86, leap: 70 };
+  function updateReaper(dt, hitbox){
+    var b = boss;
+    b.anim += dt;
+    if (b.hitFlash > 0) b.hitFlash -= dt;
+    if (b.invuln > 0) b.invuln -= dt;
+    if (b.reel > 0) b.reel -= dt;
+    for (var i = reaperWaves.length - 1; i >= 0; i--){
+      var w = reaperWaves[i];
+      w.t += dt; w.x += w.dir * 6.5 * dt;
+      if (Math.random() < 0.6) reaperSparks(w.x, GROUND_Y - 4, 1, 1.5);
+      if (intersects(player, rect(w.x - 12, GROUND_Y - 24, 24, 24))) hurtPlayer(w.x, "The Brass Reaper's sparks cut you down.");
+      if (w.x < -30 || w.x > WORLD_W + 30 || w.t > 120) reaperWaves.splice(i, 1);
+    }
+    if (b.state === "dead"){
+      var before = b.dead_t;
+      b.dead_t += dt;
+      if (before < 30 && b.dead_t >= 30){ reaperSparks(b.x, b.y - 50, 30, 5, ["200,150,70", "160,110,50", "255,220,140"]); SFX.play("slam", 0.7); }
+      return;
+    }
+    var mul = b.phase2 ? 1.3 : 1;
+    var pcx = player.x + player.w / 2, dist = Math.abs(pcx - b.x);
+    function faceP(){ if (Math.abs(pcx - b.x) > 10) b.facing = pcx > b.x ? 1 : -1; }
+    b.t += dt * (b.state === "walk" || b.state === "recover" ? 1 : mul);
+    var T = REAPER_T[b.state];
+    switch (b.state){
+      case "waiting":
+        if (dist < REAPER_WAKE_R) reaperState(b, "wake");
+        break;
+      case "wake":
+        faceP();
+        if (b.t > 60){ reaperState(b, "walk"); b.nextAttackIn = 25; }
+        break;
+      case "walk":
+        faceP();
+        if (b.reel <= 0){ b.vx = (dist > 90 ? 2.2 : 0) * b.facing * mul; b.x += b.vx * dt; }
+        if (b.t > b.nextAttackIn){
+          var pick = dist > 260 ? "leap" : dist < 120 ? "spin" : (Math.random() < 0.5 ? "spin" : "leap");
+          if (pick === b.last && Math.random() < 0.6) pick = pick === "spin" ? "leap" : "spin";
+          b.last = pick; b.leaps = 0;
+          reaperState(b, pick);
+          if (pick === "leap") b.tx = pcx;
+        }
+        break;
+      case "spin":
+        var spinLen = b.phase2 ? 70 : 54;
+        if (b.t < 20){ faceP(); }
+        else if (b.t < 20 + spinLen){
+          if (!b.fired){ b.fired = 1; SFX.play("swing"); }
+          if (Math.floor(b.t / 8) !== Math.floor((b.t - dt) / 8)) SFX.play("swing", 0.5);
+          b.vx = b.facing * 5.2;
+          b.x += b.vx * dt;
+          if (b.x < 90 || b.x > WORLD_W - 90) b.facing = -b.facing;          // turn round at the walls
+          if (Math.random() < 0.5) reaperSparks(b.x + (Math.random() - 0.5) * 120, b.y - 30 - Math.random() * 60, 1, 1.5);
+          if (intersects(player, rect(b.x - 72, b.y - 110, 144, 106))) hurtPlayer(b.x, "The Brass Reaper's whirling blades cut you down.");
+        } else if (b.t > 20 + spinLen + 16) reaperState(b, "recover");
+        break;
+      case "leap":
+        if (b.t < 18){ faceP(); b.y = GROUND_Y; }
+        else if (b.fired === 0){
+          b.fired = 1;
+          var air = 34;
+          b.vx = (b.tx - b.x) / air; b.vy = -9.5;
+          b.vx = Math.max(-12, Math.min(12, b.vx));
+          b.facing = b.vx >= 0 ? 1 : -1;
+          SFX.play("leap");
+        } else if (b.fired === 1){
+          b.vy += 0.56 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+          if (intersects(player, reaperBox(b))) hurtPlayer(b.x, "The Brass Reaper's blades caught you mid-leap.");
+          if (b.y >= GROUND_Y && b.vy > 0){
+            b.y = GROUND_Y; b.fired = 2; b.t = 60; b.vx = 0;
+            SFX.play("slam"); shake = Math.max(shake, 9);
+            reaperSparks(b.x + b.facing * 30, GROUND_Y - 2, 26, 5);
+            if (intersects(player, rect(b.x - 90, b.y - 70, 180, 70))) hurtPlayer(b.x, "The Brass Reaper drove its blades into you.");
+            if (b.phase2) reaperWaves.push({ x: b.x, dir: 1, t: 0 }, { x: b.x, dir: -1, t: 0 });
+          }
+        } else if (b.t > 78){
+          b.leaps++;
+          if (b.phase2 && b.leaps < 2){ b.state = "leap"; b.t = 6; b.fired = 0; b.tx = pcx; faceP(); }
+          else reaperState(b, "recover");
+        }
+        break;
+      case "recover":
+        if (b.t > (b.phase2 ? 22 : 36)){ reaperState(b, "walk"); b.nextAttackIn = (22 + Math.random() * 30) / mul; }
+        break;
+    }
+    b.x = Math.max(60, Math.min(WORLD_W - 60, b.x));
+    var awake = b.state !== "waiting" && b.state !== "wake";
+    var box = reaperBox(b);
+    if (awake && b.invuln <= 0){
+      if (hitbox && intersects(hitbox, box)){ damageReaper(b); noteHit(); }
+      else if (player.superMode && intersects(player, box)) damageReaper(b);
+    }
+    if (awake && b.state !== "dead" && b.state !== "spin" && intersects(player, box)) hurtPlayer(b.x, "The Brass Reaper's sickles caught you.");
+  }
+  function reaperFrame(b){
+    var t = b.anim;
+    if (b.state === "dead"){
+      var d = b.dead_t;
+      return ["hurt", d < 12 ? 1 : d < 30 ? 2 : d < 50 ? 3 : 4];
+    }
+    if (b.reel > 0) return ["hurt", b.reel > 6 ? 0 : 1];
+    if (b.state === "waiting") return ["idle", 0];
+    if (b.state === "wake") return ["idle", Math.min(4, Math.floor(b.t / 12))];
+    if (b.state === "walk") return Math.abs(b.vx) > 0.1 ? ["move", Math.floor(t / 6) % 5] : ["idle", Math.floor(t / 14) % 2 ? 0 : 4];
+    if (b.state === "recover") return ["idle", 4];
+    if (b.state === "spin"){
+      var spinLen = b.phase2 ? 70 : 54;
+      if (b.t < 20) return ["spin", 0];
+      if (b.t < 20 + spinLen) return ["spin", 1 + Math.floor(b.t / 4) % 4];
+      return ["spin", 5];
+    }
+    if (b.state === "leap"){
+      if (b.fired === 0) return ["leap", 0];
+      if (b.fired === 1) return ["leap", b.vy < 0 ? 1 : 2];
+      return ["leap", b.t < 70 ? 3 : 4];
+    }
+    return ["idle", 0];
+  }
+  function drawReaper(b){
+    var f = reaperFrame(b), img = REAPER_SPRITES[f[0]][f[1]], feet = REAPER_FEET[f[0]][f[1]];
+    var sx = b.x - camX;
+    if (sx < -200 || sx > VW + 200 || !img || !img.ready) return;
+    // the golden ring of slashes while it spins
+    if (b.state === "spin" && b.t >= 20 && b.t < 20 + (b.phase2 ? 70 : 54)){
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var a0 = b.t * 0.5 * b.facing;
+      for (var r = 0; r < 3; r++){
+        ctx.strokeStyle = "rgba(255," + (210 - r * 30) + "," + (120 - r * 30) + "," + (0.55 - r * 0.15).toFixed(2) + ")";
+        ctx.lineWidth = 6 - r * 1.5;
+        ctx.beginPath(); ctx.ellipse(sx, b.y - 48 - r * 18, 76 - r * 6, 18, 0, a0 + r, a0 + r + Math.PI * 1.3); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(sx, b.y + 3);
+    if (b.facing < 0) ctx.scale(-1, 1);
+    if (b.state === "waiting") ctx.filter = "brightness(0.6) saturate(0.7)";
+    else if (b.hitFlash > 0) ctx.filter = "brightness(1.8) saturate(0.6)";
+    ctx.drawImage(img, -REAPER_AX, -feet, img.naturalWidth, img.naturalHeight);
+    ctx.restore();
+    // the tells: blades glinting before a spin, dust kicking before a leap
+    if (b.state === "spin" && b.t < 20 && Math.floor(b.t / 4) % 2 === 0){
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = "rgba(255,240,180,0.8)";
+      [[-58, -60], [56, -40]].forEach(function(o){ ctx.beginPath(); ctx.arc(sx + o[0] * b.facing, b.y + o[1], 4, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+    }
+    if (b.state === "leap" && b.fired === 0 && Math.random() < 0.5) reaperSparks(b.x, GROUND_Y - 2, 1, 1.2, ["150,130,110", "120,110,100", "180,160,140"]);
+  }
+  function drawReaperAttacks(){
+    reaperWaves.forEach(function(w){
+      var x = w.x - camX;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var g = ctx.createRadialGradient(x, GROUND_Y - 8, 1, x, GROUND_Y - 8, 18);
+      g.addColorStop(0, "rgba(255,250,210,0.95)"); g.addColorStop(1, "rgba(255,180,60,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, GROUND_Y - 8, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     });
   }
 
