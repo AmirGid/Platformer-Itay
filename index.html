@@ -449,6 +449,8 @@
   .tbtn-beetle.ready{ display:flex; }
   .tbtn-spear{ display:none; width:62px; height:62px; margin-bottom:60px; border-color:#bfefff; }
   .tbtn-spear.ready{ display:flex; }
+  .tbtn-shop{ display:none; width:62px; height:62px; margin-bottom:60px; border-color:#dfe5ea; }
+  .tbtn-shop.ready{ display:flex; }
   /* appears only while you stand at a doorway you can go down into */
   .tbtn-down{ display:none; border-color:#9fe4ff; animation:btnPulse 1.2s ease-in-out infinite; }
   .tbtn-down.ready{ display:flex; }
@@ -591,6 +593,7 @@
       <div class="tbtn tbtn-storm" data-key="KeyL" id="stormBtn"><small>STORM</small></div>
       <div class="tbtn tbtn-beetle" data-key="KeyH" id="beetleBtn"><small>BEETLE</small></div>
       <div class="tbtn tbtn-spear" data-key="KeyJ" id="spearBtn"><small>SPEAR</small></div>
+      <div class="tbtn tbtn-shop" data-key="KeyE" id="shopBtn"><small>SHOP</small></div>
       <div class="tbtn tbtn-attack" data-key="Space"><small>ATK</small></div>
       <div class="tbtn tbtn-jump" data-key="ArrowUp">&#9650;</div>
     </div>
@@ -959,6 +962,7 @@
         for (var i = 0; i < 6; i++) hiss({ filter: "bandpass", f0: 1200 + Math.random() * 1500, q: 2, dur: 0.06, vol: 0.12 * v, delay: 0.25 + Math.random() * 0.9 });
       },
       beat: function(v){ tone({ type: "sine", f0: 70, f1: 42, dur: 0.16, vol: 0.5 * v, lp: 220 }); },
+      coin: function(v){ notes([1568, 2093], "square", 0.05, 0.12, 0.05 * v, 0.06); },
       splat: function(v){
         hiss({ f0: 900, f1: 200, dur: 0.22, vol: 0.32 * v });
         tone({ type: "sine", f0: 120, f1: 55, dur: 0.16, vol: 0.32 * v });
@@ -2134,7 +2138,7 @@
       missile: 1490,                // a guided missile lying in the street between the crate and the tools
       rifle: 2370,                  // a scoped hunting rifle propped in the street between the coins and the apron
       // the rest of the arsenal, lying along the street: [kind, x]
-      weapons: [["axe", 640], ["sword", 880], ["mines", 1150], ["spear", 1320], ["beetle", 1640], ["cannon", 1930], ["balloon", 2090], ["storm", 2245], ["plasma", 2470], ["bottle", 2660], ["knives", 2760], ["bow", 3060]],
+      weapons: [["axe", 640], ["sword", 880], ["mines", 1150], ["spear", 1320], ["beetle", 1640], ["cannon", 1930], ["balloon", 2090], ["storm", 2245], ["plasma", 2470], ["flamer", 2570], ["bottle", 2660], ["knives", 2760], ["bow", 3060]],
       robot: 1790,                  // a robot standing switched-off by the pile of tools: touch it to wake it
       width: 3600,
       ground: [[0, 3600]],
@@ -5224,7 +5228,7 @@
       superMode:false, superTimer:0,
       canDoubleJump:false, airJumpUsed:false, upHeld:false, doubleJumps:0,
       bigFlask:false, flaskGrowT:0, fillShown:1, flaskFrom:0, flaskTo:0, liquidRows:0, flaskGlow:null,
-      hasMap:false, visited:{}, hasPitchfork:false, hasSword:false, hasCannon:false, cannonCd:0, cannonT:0, hasMines:false, mineCd:0, hasKnives:false, knifeCd:0, throwT:0, hasMissile:false, missileCd:0, launchT:0, hasRifle:false, rifleCd:0, aimT:0, hasBow:false, bowCd:0, bowT:0, hasRobot:false, hasAxe:false, hurlT:0, hasStorm:false, stormCd:0, castT:0, hasBeetle:false, beetleCd:0, sendT:0, hasSpear:false, spearCd:0, lungeT:0, hasBottle:false, bottleCd:0, tossT:0, hasBalloon:false, balloonCd:0, hasPlasma:false, melee:"", loadout:"",
+      hasMap:false, visited:{}, hasPitchfork:false, hasSword:false, hasCannon:false, cannonCd:0, cannonT:0, hasMines:false, mineCd:0, hasKnives:false, knifeCd:0, throwT:0, hasMissile:false, missileCd:0, launchT:0, hasRifle:false, rifleCd:0, aimT:0, hasBow:false, bowCd:0, bowT:0, hasRobot:false, hasAxe:false, hurlT:0, hasStorm:false, stormCd:0, castT:0, hasBeetle:false, beetleCd:0, sendT:0, hasSpear:false, spearCd:0, lungeT:0, hasBottle:false, bottleCd:0, tossT:0, hasBalloon:false, balloonCd:0, hasPlasma:false, coins:0, upBlade:0, upReach:0, upReload:0, upTank:0, upMagnet:0, hasFlamer:false, flameFuel:150, flameLock:false, flameT:0, flameTick:0, melee:"", loadout:"",
       canDash:false, dashes:0, dashT:0, dashCd:0, airDashUsed:false, dashTrail:[],
       potions:{}, human:false,
       wallHits:0, wallHitCd:0, wallBreakT:-1, wallGone:false,  // the Frozen Den's breakable ice wall
@@ -5742,7 +5746,7 @@
     player.visited[mapKey(index)] = true;
     var stage = STAGES[index];
     shells = []; mines = []; blasts = []; missiles = []; bullets = []; arrows = []; bottles = []; firePatches = []; balloons = []; poisonClouds = []; flyingAxe = null; bolts = []; beetleZaps = []; pet = null; spears = [];
-    labBolts = []; labWaves = []; queenHearts = []; queenRollers = []; earthRocks = []; earthWaves = []; lordEmbers = []; lordWaves = []; bruteSpikes = []; bellWaves = []; bellFire = []; bellDrops = []; clearKingAttacks(); sludgeWaves = []; reaperWaves = []; banditBullets = []; returned = []; deflectRings = []; deflectGlow = 0;
+    labBolts = []; labWaves = []; queenHearts = []; queenRollers = []; earthRocks = []; earthWaves = []; lordEmbers = []; lordWaves = []; bruteSpikes = []; bellWaves = []; bellFire = []; bellDrops = []; clearKingAttacks(); sludgeWaves = []; reaperWaves = []; banditBullets = []; returned = []; deflectRings = []; deflectGlow = 0; coins = [];
     if (stage.boss === "queen" && queenMusic.preload !== "auto"){ queenMusic.preload = "auto"; queenMusic.load(); }
     if ((stage.boss === "gunslinger" || (stage.doors && stage.doors.some(function(d){ return STAGES[d.to].boss === "gunslinger"; }))) && gunslingerMusic.preload !== "auto"){ gunslingerMusic.preload = "auto"; gunslingerMusic.load(); }
     if (stage.boss === "king" && kingMusic.preload !== "auto"){ kingMusic.preload = "auto"; kingMusic.load(); }
@@ -6197,6 +6201,226 @@
     if (d.x != null){ player.x = d.x + 30; player.y = GROUND_Y - player.h; player.vx = 0; player.vy = 0; player.facing = 1; }
     bucketTouch = stageIndex;                    // standing beside it: don't save again at once
   }
+  // ---------- Silver coins and the bucket shop ----------
+  // Enemies spill silver coins when they die (1 or 2; 3 from tougher ones).
+  // They bounce, glint and drift to the hero when near; walk into one to
+  // pocket it (the count shows under the imps counter, and it's kept in the
+  // blood-bucket save). Uncollected coins fade after about 10 s.
+  // Beside a blood bucket, press E (or tap SHOP) to open the shop and spend
+  // them on upgrades, two levels each:
+  //   KEEN EDGE    quicker strikes (20% less wait between them per level)
+  //   LONG ARM     every blade reaches 35% further per level
+  //   QUICK HANDS  weapons and powers ready 25% sooner per level
+  //   BIG TANK     the flamethrower holds 50% more fire per level
+  //   MAGNET       coins drift to you from further away
+  var coins = [];
+  var SHOP = [
+    { id: "upBlade",  name: "KEEN EDGE",   note: "Quicker strikes",        cost: [15, 35] },
+    { id: "upReach",  name: "LONG ARM",    note: "Blades reach further",   cost: [15, 35] },
+    { id: "upReload", name: "QUICK HANDS", note: "Weapons ready sooner",   cost: [20, 45] },
+    { id: "upTank",   name: "BIG TANK",    note: "More flamethrower fire", cost: [10, 25] },
+    { id: "upMagnet", name: "MAGNET",      note: "Pull coins from afar",   cost: [8, 20] }
+  ];
+  var shop = null;          // { sel, t, msg, msgT } while open
+  function reloadRate(){ return 1 + 0.25 * ((player && player.upReload) || 0); }
+  function flamerTank(){ return FLAMER_FUEL * (1 + 0.5 * ((player && player.upTank) || 0)); }
+  function dropCoins(x, y, n){
+    for (var i = 0; i < n; i++)
+      coins.push({ x: x + (Math.random() - 0.5) * 10, y: y - 6, vx: (Math.random() - 0.5) * 4.5, vy: -4.5 - Math.random() * 3, t: 0, spin: Math.random() * 6, rest: false });
+  }
+  function updateCoins(dt){
+    // an enemy that just died spills its coins
+    for (var i = 0; i < enemies.length; i++){
+      var en = enemies[i];
+      if (typeof en.x !== "number") continue;
+      if (en._wasAlive === undefined){ en._wasAlive = !!en.alive; continue; }
+      if (en._wasAlive && !en.alive) dropCoins(en.x + (en.w || 30) / 2, en.y + (en.h || 30) / 2, (en.maxHp || en.hp0 || 1) > 1 ? 3 : 1 + (Math.random() < 0.5 ? 1 : 0));
+      en._wasAlive = !!en.alive;
+    }
+    var pcx = player.x + player.w / 2, pcy = player.y + player.h / 2;
+    var pull = 70 + 60 * (player.upMagnet || 0);
+    for (var j = coins.length - 1; j >= 0; j--){
+      var c = coins[j];
+      c.t += dt; c.spin += 0.18 * dt;
+      var dx = pcx - c.x, dy = pcy - c.y, d = Math.sqrt(dx * dx + dy * dy);
+      if (c.t > 20 && d < pull){                 // drift to the hero
+        var sp = 3 + 6 * (1 - d / pull);
+        c.x += dx / d * sp * dt; c.y += dy / d * sp * dt; c.rest = false;
+      } else if (!c.rest){
+        c.vy += 0.4 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= 0.99;
+        if (c.vy > 0 && (c.y >= GROUND_Y - 7 || arrowSolid(c.x, c.y + 7))){
+          if (c.y > GROUND_Y - 7) c.y = GROUND_Y - 7;
+          if (c.vy > 1.8){ c.vy *= -0.45; c.vx *= 0.7; } else { c.vy = 0; c.vx = 0; c.rest = true; }
+        }
+        if (c.y > VH + 40) c.t = 1e9;
+      }
+      if (c.t > 20 && d < 22){
+        coins.splice(j, 1);
+        player.coins = (player.coins || 0) + 1;
+        SFX.play("coin", 0.8);
+        continue;
+      }
+      if (c.t > 600) coins.splice(j, 1);
+    }
+  }
+  function drawCoin(x, y, r, spin, alpha){
+    var w = Math.max(0.15, Math.abs(Math.cos(spin)));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.scale(w, 1);
+    var g = ctx.createRadialGradient(-r * 0.35, -r * 0.35, 1, 0, 0, r);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.45, "#d8dde4"); g.addColorStop(1, "#7d8590");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#596170"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.strokeStyle = "rgba(90,98,112,0.8)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  function drawCoins(){
+    coins.forEach(function(c){
+      var sx = c.x - camX;
+      if (sx < -20 || sx > VW + 20) return;
+      var a = c.t > 480 ? (Math.floor(c.t / 6) % 2 ? 0.35 : 1) : 1;
+      drawCoin(sx, c.y, 6, c.spin, a);
+      if (Math.floor(c.t + c.spin * 10) % 70 < 4){       // a glint
+        ctx.save(); ctx.globalAlpha = 0.9 * a; ctx.fillStyle = "#ffffff";
+        ctx.fillRect(sx - 0.5, c.y - 9, 1, 6); ctx.fillRect(sx - 3, c.y - 6.5, 6, 1);
+        ctx.restore();
+      }
+    });
+  }
+  function drawCoinCount(rightX, y){
+    var n = (player && player.coins) || 0;
+    ctx.save();
+    ctx.font = "bold 13px 'IBM Plex Mono', monospace";
+    ctx.textAlign = "right";
+    var tw = ctx.measureText(String(n)).width;
+    ctx.fillStyle = "rgba(0,0,0,0.5)";
+    roundRect(rightX - tw - 32, y - 13, tw + 32, 20, 8); ctx.fill();
+    drawCoin(rightX - tw - 17, y - 3, 6, 0, 1);
+    ctx.fillStyle = "#e8edf2";
+    ctx.fillText(String(n), rightX - 6, y + 2);
+    ctx.restore();
+  }
+  function nearBucket(){
+    var x = bucketX(stageIndex);
+    return x != null && gameState === "playing" && Math.abs(player.x + player.w / 2 - x) < 60 && player.y + player.h > GROUND_Y - 80;
+  }
+  function openShop(){
+    if (shop || !nearBucket() || paused || swordMenu || mapOpen) return;
+    shop = { sel: 0, t: 0, msg: "", msgT: 0 };
+    itemCard = null; keys = {};
+    SFX.play("ability", 0.6);
+  }
+  function shopBuy(i){
+    var u = SHOP[i], lv = player[u.id] || 0;
+    shop.sel = i;
+    if (lv >= u.cost.length){ shop.msg = "ALREADY AT THE TOP"; shop.msgT = 70; SFX.play("swat", 0.4); return; }
+    var price = u.cost[lv];
+    if ((player.coins || 0) < price){ shop.msg = "NOT ENOUGH COINS"; shop.msgT = 70; SFX.play("swat", 0.5); return; }
+    player.coins -= price;
+    player[u.id] = lv + 1;
+    if (u.id === "upTank") player.flameFuel = flamerTank();
+    shop.msg = u.name + " " + (lv + 1 === u.cost.length ? "MAXED" : "LEVEL " + (lv + 1)); shop.msgT = 70;
+    SFX.play("heal", 0.8); SFX.play("coin", 0.8);
+    mineSparks(player.x + player.w / 2, player.y + 10, 16, 3, ["230,235,240", "200,210,220", "255,255,255"]);
+  }
+  function shopKey(code){
+    var n = SHOP.length;
+    if (code === "ArrowLeft" || code === "KeyA"){ shop.sel = (shop.sel + n - 1) % n; SFX.play("swing", 0.4); }
+    else if (code === "ArrowRight" || code === "KeyD"){ shop.sel = (shop.sel + 1) % n; SFX.play("swing", 0.4); }
+    else if (code === "Enter" || code === "Space" || code === "ArrowUp") shopBuy(shop.sel);
+    else if (code === "KeyE" || code === "Escape"){ shop = null; SFX.play("swing", 0.6); }
+  }
+  function shopCards(){
+    var n = SHOP.length, gap = 14, cw = Math.min(150, Math.floor((VW - 60 - (n - 1) * gap) / n)), ch = 178;
+    var x0 = VW / 2 - (n * cw + (n - 1) * gap) / 2, y0 = VH / 2 - ch / 2 + 16;
+    return SHOP.map(function(u, i){ return { u: u, x: x0 + i * (cw + gap), y: y0, w: cw, h: ch }; });
+  }
+  function drawUpgradeIcon(id, x, y, on){
+    ctx.save(); ctx.translate(x, y);
+    ctx.strokeStyle = on ? "#fff1d6" : "#d8bc94"; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 3; ctx.lineCap = "round";
+    if (id === "upBlade"){ ctx.beginPath(); ctx.moveTo(-18, 16); ctx.lineTo(16, -18); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-22, 6); ctx.lineTo(-6, 22); ctx.stroke(); for (var i = 0; i < 3; i++){ ctx.beginPath(); ctx.moveTo(6 + i * 6, 4 + i * 2); ctx.lineTo(16 + i * 6, 6 + i * 2); ctx.stroke(); } }
+    else if (id === "upReach"){ ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(24, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(14, -9); ctx.lineTo(24, 0); ctx.lineTo(14, 9); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-14, -9); ctx.lineTo(-24, 0); ctx.lineTo(-14, 9); ctx.stroke(); }
+    else if (id === "upReload"){ ctx.beginPath(); ctx.arc(0, 0, 18, -Math.PI * 0.2, Math.PI * 1.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(8, -18); ctx.lineTo(0, -12); ctx.fill(); ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 0); ctx.lineTo(7, 5); ctx.stroke(); }
+    else if (id === "upTank"){ ctx.strokeRect(-11, -16, 22, 34); ctx.beginPath(); ctx.moveTo(-5, -22); ctx.lineTo(5, -22); ctx.stroke(); ctx.fillStyle = "#ff8a30"; ctx.beginPath(); ctx.moveTo(0, 12); ctx.quadraticCurveTo(-8, 2, 0, -10); ctx.quadraticCurveTo(8, 2, 0, 12); ctx.fill(); }
+    else if (id === "upMagnet"){ ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, -2, 14, Math.PI, 0); ctx.lineTo(14, 14); ctx.moveTo(-14, -2); ctx.lineTo(-14, 14); ctx.stroke(); ctx.fillStyle = "#e0e6ec"; ctx.fillRect(-17, 10, 6, 7); ctx.fillRect(11, 10, 6, 7); }
+    ctx.restore();
+  }
+  function drawShop(){
+    shop.t++;
+    if (shop.msgT > 0) shop.msgT--;
+    var cards = shopCards();
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.78)"; ctx.fillRect(0, 0, VW, VH);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffd9a0"; ctx.font = "bold 26px 'IBM Plex Mono', monospace";
+    ctx.fillText("THE BLOOD BUCKET SHOP", VW / 2, cards[0].y - 46);
+    drawCoinCount(VW / 2 + 40, cards[0].y - 18);
+    cards.forEach(function(c, i){
+      var u = c.u, lv = player[u.id] || 0, maxed = lv >= u.cost.length, price = maxed ? 0 : u.cost[lv];
+      var afford = !maxed && (player.coins || 0) >= price, on = i === shop.sel;
+      var bob = on ? Math.sin(shop.t / 10) * 3 : 0, y = c.y + bob;
+      ctx.globalAlpha = afford || maxed || on ? 1 : 0.6;
+      roundRect(c.x, y, c.w, c.h, 12);
+      var g = ctx.createLinearGradient(0, y, 0, y + c.h);
+      g.addColorStop(0, maxed ? "rgba(34,92,30,0.97)" : "rgba(52,34,24,0.95)"); g.addColorStop(1, maxed ? "rgba(12,40,12,0.97)" : "rgba(22,14,10,0.95)");
+      ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = maxed ? 3 : 1.5; ctx.strokeStyle = maxed ? "#8dff5c" : "rgba(240,210,140,0.45)"; ctx.stroke();
+      drawUpgradeIcon(u.id, c.x + c.w / 2, y + 42, on);
+      ctx.fillStyle = on ? "#fff1d6" : "#d8bc94";
+      var fs = 13; ctx.font = "bold " + fs + "px 'IBM Plex Mono', monospace";
+      while (fs > 8 && ctx.measureText(u.name).width > c.w - 8){ fs--; ctx.font = "bold " + fs + "px 'IBM Plex Mono', monospace"; }
+      ctx.fillText(u.name, c.x + c.w / 2, y + 92);
+      var ns = 10; ctx.font = ns + "px 'IBM Plex Mono', monospace"; ctx.fillStyle = "#a88a6c";
+      while (ns > 7 && ctx.measureText(u.note).width > c.w - 6){ ns--; ctx.font = ns + "px 'IBM Plex Mono', monospace"; }
+      ctx.fillText(u.note, c.x + c.w / 2, y + 110);
+      for (var k = 0; k < u.cost.length; k++){            // level pips
+        ctx.fillStyle = k < lv ? "#8dff5c" : "rgba(255,255,255,0.18)";
+        ctx.beginPath(); ctx.arc(c.x + c.w / 2 + (k - (u.cost.length - 1) / 2) * 16, y + 128, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.font = "bold 13px 'IBM Plex Mono', monospace";
+      if (maxed){ ctx.fillStyle = "#8dff5c"; ctx.fillText("MAXED", c.x + c.w / 2, y + 158); }
+      else {
+        drawCoin(c.x + c.w / 2 - 16, y + 154, 6, 0, 1);
+        ctx.fillStyle = afford ? "#e8edf2" : "#ff7a6a"; ctx.textAlign = "left";
+        ctx.fillText(String(price), c.x + c.w / 2 - 6, y + 159); ctx.textAlign = "center";
+      }
+      ctx.globalAlpha = 1;
+      if (on){
+        ctx.save(); ctx.setLineDash([7, 5]); ctx.lineDashOffset = -shop.t / 2; ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff";
+        roundRect(c.x - 7, y - 7, c.w + 14, c.h + 14, 16); ctx.stroke(); ctx.restore();
+      }
+    });
+    if (shop.msgT > 0){ ctx.fillStyle = "#ffd9a0"; ctx.font = "bold 14px 'IBM Plex Mono', monospace"; ctx.fillText(shop.msg, VW / 2, cards[0].y + cards[0].h + 30); }
+    ctx.fillStyle = "#c9a882"; ctx.font = "12px 'IBM Plex Mono', monospace";
+    ctx.fillText(root.classList.contains("touch") ? "Tap an upgrade to buy it, tap outside to close" : "\u2190 \u2192 choose   ENTER buy   E close   (or click one)", VW / 2, cards[0].y + cards[0].h + 52);
+    ctx.restore();
+  }
+  // the "E: SHOP" sign over a bucket when you stand by it
+  function drawShopPrompt(){
+    if (shop || !nearBucket()) return;
+    var x = bucketX(stageIndex) - camX, y = Math.min(GROUND_Y - BUCKET_H - 26, player.y - 22) + Math.sin(timeAlive * 0.1) * 2;
+    var label = root.classList.contains("touch") ? "TAP SHOP" : "E: SHOP";
+    ctx.save();
+    ctx.font = "bold 11px 'IBM Plex Mono', monospace"; ctx.textAlign = "center";
+    var w = ctx.measureText(label).width + 30;
+    ctx.fillStyle = "rgba(0,0,0,0.6)"; roundRect(x - w / 2, y - 13, w, 19, 8); ctx.fill();
+    drawCoin(x - w / 2 + 11, y - 3, 5, timeAlive * 0.08, 1);
+    ctx.fillStyle = "#e8edf2"; ctx.fillText(label, x + 6, y + 1);
+    ctx.restore();
+  }
+  canvas.addEventListener("pointerdown", function(e){
+    if (!shop) return;
+    var r = canvas.getBoundingClientRect();
+    var x = (e.clientX - r.left) * VW / r.width, y = (e.clientY - r.top) * VH / r.height, hit = -1;
+    shopCards().forEach(function(c, i){ if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) hit = i; });
+    if (hit >= 0) shopBuy(hit); else { shop = null; SFX.play("swing", 0.6); }
+    e.preventDefault();
+  });
+
   function updateBuckets(dt){
     if (bucketToast){ bucketToast.t += dt; if (bucketToast.t > 110) bucketToast = null; }
     var x = bucketX(stageIndex);
@@ -6245,8 +6469,8 @@
   // The demon sword, the steam cannon, the spike mines and the throwing knives
   // all lie along the Burning Village's street (stage.weapons = [kind, x]).
   // Walking into one picks it up and shows its NEW WEAPON card.
-  var WEAPON_FLAG = { sword: "hasSword", cannon: "hasCannon", mines: "hasMines", knives: "hasKnives", bow: "hasBow", axe: "hasAxe", storm: "hasStorm", beetle: "hasBeetle", spear: "hasSpear", bottle: "hasBottle", balloon: "hasBalloon", plasma: "hasPlasma" };
-  var WEAPON_CARD = { sword: "sword", cannon: "cannon", mines: "mine", knives: "knives", bow: "bow", axe: "axe", storm: "storm", beetle: "beetle", spear: "spear", bottle: "bottle", balloon: "balloon", plasma: "plasma" };
+  var WEAPON_FLAG = { sword: "hasSword", cannon: "hasCannon", mines: "hasMines", knives: "hasKnives", bow: "hasBow", axe: "hasAxe", storm: "hasStorm", beetle: "hasBeetle", spear: "hasSpear", bottle: "hasBottle", balloon: "hasBalloon", plasma: "hasPlasma", flamer: "hasFlamer" };
+  var WEAPON_CARD = { sword: "sword", cannon: "cannon", mines: "mine", knives: "knives", bow: "bow", axe: "axe", storm: "storm", beetle: "beetle", spear: "spear", bottle: "bottle", balloon: "balloon", plasma: "plasma", flamer: "flamer" };
   function updateVillageWeapons(dt){
     var list = STAGES[stageIndex].weapons;
     if (!list || gameState !== "playing") return;
@@ -6269,7 +6493,7 @@
       var sx = x - camX;
       if (sx < -110 || sx > VW + 110) return;
       var pulse = 0.5 + 0.5 * Math.sin(timeAlive * 0.08 + x * 0.01);
-      var glow = { sword: "255,110,40", cannon: "255,200,120", mines: "255,90,70", knives: "220,235,255", bow: "200,240,170", axe: "120,255,90", storm: "150,200,255", beetle: "110,170,255", spear: "190,240,255", bottle: "255,140,40", balloon: "110,255,90", plasma: "255,60,60" }[kind];
+      var glow = { sword: "255,110,40", cannon: "255,200,120", mines: "255,90,70", knives: "220,235,255", bow: "200,240,170", axe: "120,255,90", storm: "150,200,255", beetle: "110,170,255", spear: "190,240,255", bottle: "255,140,40", balloon: "110,255,90", plasma: "255,60,60", flamer: "120,170,255" }[kind];
       ctx.save();
       var g = ctx.createRadialGradient(sx, GROUND_Y - 22, 4, sx, GROUND_Y - 22, 66);
       g.addColorStop(0, "rgba(" + glow + "," + (0.24 + 0.18 * pulse).toFixed(2) + ")");
@@ -6341,6 +6565,13 @@
         ctx.save(); ctx.translate(sx, GROUND_Y + 4); ctx.scale(-1, 1 - 0.04 * (0.5 + 0.5 * Math.sin(timeAlive * 0.9)));
         ctx.drawImage(BLUE_BEETLE_IMG, -bw2 / 2, -bh2, bw2, bh2); ctx.restore();
         if (Math.random() < 0.2) drawJag(sx + (Math.random() - 0.5) * 30, GROUND_Y - 30 + Math.random() * 20, sx + (Math.random() - 0.5) * 40, GROUND_Y - 10, 0.7, 0.8);
+      } else if (kind === "flamer" && FLAMER_IMG.ready){   // resting on the cobbles, its pilot light burning blue
+        var fw2 = 104, fh2 = fw2 * FLAMER_IMG.naturalHeight / FLAMER_IMG.naturalWidth;
+        ctx.drawImage(FLAMER_IMG, sx - fw2 / 2, GROUND_Y + 1 - fh2, fw2, fh2);
+        var px2 = sx - fw2 / 2 + FLAMER_MUZZLE[0] * fw2 / FLAMER_IMG.naturalWidth, py2 = GROUND_Y + 1 - fh2 + FLAMER_MUZZLE[1] * fh2 / FLAMER_IMG.naturalHeight;
+        var pg2 = ctx.createRadialGradient(px2 + 3, py2, 1, px2 + 3, py2, 7);
+        pg2.addColorStop(0, "rgba(200,230,255,0.95)"); pg2.addColorStop(1, "rgba(60,120,255,0)");
+        ctx.fillStyle = pg2; ctx.beginPath(); ctx.arc(px2 + 3, py2, 7 + Math.sin(timeAlive * 0.5), 0, Math.PI * 2); ctx.fill();
       } else if (kind === "plasma" && PLASMA_IMG.ready){   // lying on the cobbles, blade lit and humming
         var lw = 132, lh = lw * PLASMA_IMG.naturalHeight / PLASMA_IMG.naturalWidth;
         var pg = ctx.createRadialGradient(sx + 14, GROUND_Y - 6, 4, sx + 14, GROUND_Y - 6, 80);
@@ -7132,6 +7363,71 @@
     ctx.restore();
   }
 
+  // ---------- Flamethrower ----------
+  // Rests on the Burning Village's street, its pilot light burning blue (the
+  // village arsenal). One of the weapons you can take along (O). Hold its
+  // slot key (K or B) and it pours a roaring stream of fire straight ahead,
+  // about a body length and a half, burning whatever's in it (every 0.3 s).
+  // Its tank holds about 2.5 s of fire (the gauge over the hero's head) and
+  // refills when you let go; run it dry and it won't light again until the
+  // tank is 40% full.
+  var FLAMER_IMG = loadArt("assets/flamethrower.webp");    // muzzle right
+  var FLAMER_GRIP = [28, 86], FLAMER_MUZZLE = [324, 83], FLAMER_LEN = 96, FLAMER_FUEL = 150, FLAMER_TICK = 18, FLAMER_REACH = 150;
+  function flamerKeyHeld(){
+    var l = gunLoadout(), i = l.indexOf("flamer");
+    return i !== -1 && !!keys[i === 0 ? "KeyK" : "KeyB"];
+  }
+  function updateFlamer(dt){
+    var p = player;
+    if (p.flameT > 0) p.flameT -= dt;
+    if (!p.hasFlamer) return;
+    var tank = flamerTank();
+    var on = flamerKeyHeld() && !p.flameLock && p.flameFuel > 0 && gameState === "playing" && transformT < 0 && p.dashT <= 0 && p.attackT <= 0;
+    if (!on){
+      p.flameFuel = Math.min(tank, p.flameFuel + 0.6 * dt * tank / FLAMER_FUEL);
+      if (p.flameLock && p.flameFuel >= tank * 0.4) p.flameLock = false;
+      p.flameTick = 0;
+      return;
+    }
+    p.flameT = 8;
+    p.flameFuel -= dt;
+    if (p.flameFuel <= 0){ p.flameFuel = 0; p.flameLock = true; SFX.play("swat", 0.6); }
+    var k = FLAMER_LEN / FLAMER_IMG.naturalWidth || 0.3;
+    var mx = p.x + p.w / 2 + p.facing * (26 + (FLAMER_MUZZLE[0] - FLAMER_GRIP[0]) * k), my = p.y + 10;
+    for (var i = 0; i < 3; i++){
+      var life = 16 + Math.random() * 10, sp = 7 + Math.random() * 3;
+      explosionParticles.push({ x: mx, y: my + (Math.random() - 0.5) * 4, vx: p.facing * sp + p.vx * 0.5, vy: (Math.random() - 0.5) * 1.6 - 0.3,
+        life: life, maxLife: life, size: 5 + Math.random() * 5, color: ["255,240,170", "255,170,50", "255,100,30"][i] });
+    }
+    if (Math.random() < 0.3){ var sl = 26 + Math.random() * 14; explosionParticles.push({ x: mx + p.facing * 90, y: my - 6, vx: p.facing * 1.5, vy: -0.8, life: sl, maxLife: sl, size: 4 + Math.random() * 3, color: "90,80,75" }); }
+    p.flameTick -= dt;
+    if (p.flameTick <= 0){
+      p.flameTick = FLAMER_TICK;
+      blasts.push(rect(p.facing > 0 ? mx : mx - FLAMER_REACH, my - 26, FLAMER_REACH, 52));
+      SFX.play("fireball", 0.35);
+    }
+  }
+  function drawHeldFlamer(set, dW, dH, shiftX, lift){
+    if (!FLAMER_IMG.ready) return;
+    var hand = PF_HAND[set] && PF_HAND[set].attack4;
+    if (!hand) return;
+    var hx = -dW / 2 + shiftX / 2 + hand[0] / 2, hy = -dH + lift + hand[1] / 2;
+    var k = FLAMER_LEN / FLAMER_IMG.naturalWidth, jig = (Math.random() - 0.5) * 1.2;
+    ctx.save();
+    ctx.translate(hx - 4, hy + 2 + jig);
+    ctx.drawImage(FLAMER_IMG, -FLAMER_GRIP[0] * k, -FLAMER_MUZZLE[1] * k, FLAMER_IMG.naturalWidth * k, FLAMER_IMG.naturalHeight * k);
+    ctx.restore();
+  }
+  // the tank gauge over the hero's head while it isn't full
+  function drawFlamerGauge(){
+    var p = player;
+    if (!p || !p.hasFlamer || p.flameFuel >= flamerTank() - 0.5) return;
+    var x = p.x + p.w / 2 - camX - 18, y = p.y - 16, f = p.flameFuel / flamerTank();
+    ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(x - 1, y - 1, 38, 6);
+    ctx.fillStyle = p.flameLock ? "rgba(150,150,150,0.9)" : f < 0.3 ? "#ff5a3a" : "#ffb347";
+    ctx.fillRect(x, y, 36 * f, 4);
+  }
+
   // ---------- Guided missile ----------
   // Lies in the Burning Village's street (stage.missile = its x). Picking it
   // up adds Q (or the MISSILE button): the hero launches a missile that
@@ -7381,6 +7677,7 @@
     if (player.tossT > 0 && player.attackT <= 0) return;       // empty hand: the bottle is away
     if (player.launchT > 0 && player.attackT <= 0) return;     // empty hand: the missile is away
     if (player.aimT > 0 && player.attackT <= 0){ if (key === "attack4") drawHeldRifle(set, dW, dH, shiftX, lift); return; }
+    if (player.flameT > 0 && player.attackT <= 0){ if (key === "attack4") drawHeldFlamer(set, dW, dH, shiftX, lift); return; }
     if (player.sendT > 0 && player.attackT <= 0) return;      // empty hand: the beetle is off
     if (player.lungeT > 0 && player.attackT <= 0) return;     // empty hand: the spear is away
     if (player.castT > 0 && player.attackT <= 0){ if (key === "attack4") drawRaisedStorm(set, dW, dH, shiftX, lift); return; }
@@ -7495,7 +7792,8 @@
     { id: "bow",     flag: "hasBow",     name: "BOW",           note: "Arcing arrows",      fire: function(){ shootArrow(); } },
     { id: "beetle",  flag: "hasBeetle",  name: "BLUE BEETLE",   note: "Zaps three foes",    fire: function(){ sendBeetle(); } },
     { id: "bottle",  flag: "hasBottle",  name: "FIRE BOTTLE",   note: "Leaves fire burning",fire: function(){ tossBottle(); } },
-    { id: "balloon", flag: "hasBalloon", name: "POISON BALLOON",note: "A cloud of poison",   fire: function(){ throwBalloon(); } }
+    { id: "balloon", flag: "hasBalloon", name: "POISON BALLOON",note: "A cloud of poison",   fire: function(){ throwBalloon(); } },
+    { id: "flamer",  flag: "hasFlamer",  name: "FLAMETHROWER",  note: "Hold to burn",        fire: function(){} }
   ];
   var MELEE_AUTO = ["spear", "storm", "plasma", "axe", "sword", "pitchfork"];   // the old pick, strongest first
   var MENU_INFO = {
@@ -7549,7 +7847,7 @@
   var MENU_ART = null;
   function menuArt(id){
     if (!MENU_ART) MENU_ART = { plasma: PLASMA_IMG, pitchfork: PITCHFORK_IMG, sword: SWORD_IMG, axe: AXE_IMG, storm: STORM_IMG, spear: SPEAR_IMG,
-      cannon: CANNON_IMG, mines: MINE_IMG, knives: KNIFE_IMG, missile: MISSILE_IMG, rifle: RIFLE_IMG, bow: BOW_IMG, beetle: BLUE_BEETLE_IMG, bottle: BOTTLE_IMG, balloon: BALLOON_IMG };
+      cannon: CANNON_IMG, mines: MINE_IMG, knives: KNIFE_IMG, missile: MISSILE_IMG, rifle: RIFLE_IMG, bow: BOW_IMG, beetle: BLUE_BEETLE_IMG, bottle: BOTTLE_IMG, balloon: BALLOON_IMG, flamer: FLAMER_IMG };
     return MENU_ART[id];
   }
   function menuCurrent(kind){
@@ -7786,6 +8084,7 @@
     var slot = gunLoadout().indexOf(id);
     if (slot === -1) return touchUi ? "TAP \uD83C\uDFF9 TO TAKE IT ALONG" : "PRESS O TO TAKE IT ALONG";
     var short = g.name.split(" ").pop();
+    if (id === "flamer") return touchUi ? "HOLD " + short + " TO BURN" : "HOLD " + (slot === 0 ? "K" : "B") + " TO BURN";
     return touchUi ? "TAP " + short + " TO USE IT" : "PRESS " + (slot === 0 ? "K" : "B") + " TO USE IT";
   }
   function drawItemCard(){
@@ -7813,14 +8112,14 @@
       ctx.restore();
       return;
     }
-    if (itemCard.kind === "pitchfork" || itemCard.kind === "sword" || itemCard.kind === "cannon" || itemCard.kind === "mine" || itemCard.kind === "knives" || itemCard.kind === "missile" || itemCard.kind === "rifle" || itemCard.kind === "bow" || itemCard.kind === "axe" || itemCard.kind === "storm" || itemCard.kind === "beetle" || itemCard.kind === "spear" || itemCard.kind === "bottle" || itemCard.kind === "balloon" || itemCard.kind === "plasma"){
-      var wimg = itemCard.kind === "plasma" ? PLASMA_IMG : itemCard.kind === "balloon" ? BALLOON_IMG : itemCard.kind === "bottle" ? BOTTLE_IMG : itemCard.kind === "spear" ? SPEAR_IMG : itemCard.kind === "beetle" ? BLUE_BEETLE_IMG : itemCard.kind === "storm" ? STORM_IMG : itemCard.kind === "axe" ? AXE_IMG : itemCard.kind === "bow" ? ARROW_IMG : itemCard.kind === "rifle" ? RIFLE_IMG : itemCard.kind === "missile" ? MISSILE_IMG : itemCard.kind === "knives" ? KNIFE_IMG : itemCard.kind === "mine" ? MINE_IMG : itemCard.kind === "cannon" ? CANNON_IMG : itemCard.kind === "sword" ? SWORD_IMG : PITCHFORK_IMG;
+    if (itemCard.kind === "pitchfork" || itemCard.kind === "sword" || itemCard.kind === "cannon" || itemCard.kind === "mine" || itemCard.kind === "knives" || itemCard.kind === "missile" || itemCard.kind === "rifle" || itemCard.kind === "bow" || itemCard.kind === "axe" || itemCard.kind === "storm" || itemCard.kind === "beetle" || itemCard.kind === "spear" || itemCard.kind === "bottle" || itemCard.kind === "balloon" || itemCard.kind === "plasma" || itemCard.kind === "flamer"){
+      var wimg = itemCard.kind === "flamer" ? FLAMER_IMG : itemCard.kind === "plasma" ? PLASMA_IMG : itemCard.kind === "balloon" ? BALLOON_IMG : itemCard.kind === "bottle" ? BOTTLE_IMG : itemCard.kind === "spear" ? SPEAR_IMG : itemCard.kind === "beetle" ? BLUE_BEETLE_IMG : itemCard.kind === "storm" ? STORM_IMG : itemCard.kind === "axe" ? AXE_IMG : itemCard.kind === "bow" ? ARROW_IMG : itemCard.kind === "rifle" ? RIFLE_IMG : itemCard.kind === "missile" ? MISSILE_IMG : itemCard.kind === "knives" ? KNIFE_IMG : itemCard.kind === "mine" ? MINE_IMG : itemCard.kind === "cannon" ? CANNON_IMG : itemCard.kind === "sword" ? SWORD_IMG : PITCHFORK_IMG;
       if (wimg.ready){ var pw = 82, ph = pw * wimg.naturalHeight / wimg.naturalWidth;
         if (ph > 100){ ph = 100; pw = ph * wimg.naturalWidth / wimg.naturalHeight; } ctx.drawImage(wimg, x + 54 - pw/2, y + h/2 - ph/2, pw, ph); }
       ctx.textAlign = "left";
       ctx.fillStyle = "#f3d58e"; ctx.font = "10px 'Press Start 2P', monospace"; ctx.fillText("NEW WEAPON", x + 104, y + 36);
       ctx.fillStyle = "#fff4dc"; ctx.font = "16px 'Press Start 2P', monospace"; ctx.font = (itemCard.kind === "knives" || itemCard.kind === "missile" || itemCard.kind === "bow" || itemCard.kind === "balloon") ? "14px 'Press Start 2P', monospace" : ctx.font;
-      ctx.fillText(itemCard.kind === "plasma" ? "PLASMA BLADE" : itemCard.kind === "balloon" ? "POISON BALLOON" : itemCard.kind === "bottle" ? "FIRE BOTTLE" : itemCard.kind === "spear" ? "ICE SPEAR" : itemCard.kind === "beetle" ? "BLUE BEETLE" : itemCard.kind === "storm" ? "STORM SWORD" : itemCard.kind === "axe" ? "TOXIC AXE" : itemCard.kind === "bow" ? "BOW AND ARROWS" : itemCard.kind === "rifle" ? "SNIPER RIFLE" : itemCard.kind === "missile" ? "GUIDED MISSILE" : itemCard.kind === "knives" ? "THROWING KNIVES" : itemCard.kind === "mine" ? "SPIKE MINES" : itemCard.kind === "cannon" ? "STEAM CANNON" : itemCard.kind === "sword" ? "DEMON SWORD" : "PITCHFORK", x + 104, y + 64);
+      ctx.fillText(itemCard.kind === "flamer" ? "FLAMETHROWER" : itemCard.kind === "plasma" ? "PLASMA BLADE" : itemCard.kind === "balloon" ? "POISON BALLOON" : itemCard.kind === "bottle" ? "FIRE BOTTLE" : itemCard.kind === "spear" ? "ICE SPEAR" : itemCard.kind === "beetle" ? "BLUE BEETLE" : itemCard.kind === "storm" ? "STORM SWORD" : itemCard.kind === "axe" ? "TOXIC AXE" : itemCard.kind === "bow" ? "BOW AND ARROWS" : itemCard.kind === "rifle" ? "SNIPER RIFLE" : itemCard.kind === "missile" ? "GUIDED MISSILE" : itemCard.kind === "knives" ? "THROWING KNIVES" : itemCard.kind === "mine" ? "SPIKE MINES" : itemCard.kind === "cannon" ? "STEAM CANNON" : itemCard.kind === "sword" ? "DEMON SWORD" : "PITCHFORK", x + 104, y + 64);
       ctx.fillStyle = "#e6d3b0"; ctx.font = "9px 'Press Start 2P', monospace"; var touchUi = root.classList.contains("touch");
       ctx.fillText(itemCard.kind === "spear" ? (touchUi ? "TAP SPEAR TO THROW" : "PRESS J TO THROW") : itemCard.kind === "storm" ? (touchUi ? "TAP STORM FOR LIGHTNING" : "PRESS L FOR LIGHTNING") : itemCard.kind === "axe" ? (touchUi ? "TAP AXE TO HURL IT" : "PRESS T TO HURL IT") : itemCard.kind === "plasma" ? "TWICE THE REACH" : gunHint(itemCard.kind, touchUi) ? gunHint(itemCard.kind, touchUi) : "YOU STRIKE WITH IT", x + 104, y + 90);
       ctx.restore();
@@ -8073,6 +8372,7 @@
     if (paused){ if (code === "KeyP" || code === "Escape") togglePause(); return; }
     if (storyActive){ storyKey(code); return; }
     if (swordMenu && gameState === "playing"){ swordMenuKey(code); return; }
+    if (shop && gameState === "playing"){ shopKey(code); return; }
     if (cutscene){ if (code === "Escape" || code === "Enter" || code === "Space") endEnding(); return; }
     if (transformT >= 0 && gameState === "playing") return;   // hold still while changing
     keys[code] = true;
@@ -8090,6 +8390,7 @@
     if (code === "KeyM") toggleMap();
     if (code === "KeyI") toggleMenu("blade");
     if (code === "KeyO") toggleMenu("gun");
+    if (code === "KeyE" && nearBucket()) openShop();
     if (code === "KeyK") fireSlot(0);    // the first weapon you took
     if (code === "KeyB") fireSlot(1);    // the second
     if (code === "KeyF" && !root.classList.contains("touch")) toggleFullscreen();
@@ -8248,6 +8549,8 @@
     if (canBeetle !== beetleShown){ beetleShown = canBeetle; beetleBtn.classList.toggle("ready", canBeetle); }
     var canSpear = gameState === "playing" && !!player.hasSpear;
     if (canSpear !== spearShown){ spearShown = canSpear; spearBtn.classList.toggle("ready", canSpear); }
+    var canShop = gameState === "playing" && !shop && nearBucket(), sb = document.getElementById("shopBtn");
+    if (sb && sb.classList.contains("ready") !== canShop) sb.classList.toggle("ready", canShop);
     var canDown = gameState === "playing" && !!atDoor();
     if (canDown !== downShown){ downShown = canDown; downBtn.classList.toggle("ready", canDown); }
     var ready = gameState === "playing" && !player.superMode && score >= 4;
@@ -8672,11 +8975,12 @@
   function update(dt){
     syncSwordBtn();
     if (gameState !== "playing"){ swordMenu = null; return; }
-    if (mapOpen || swordMenu) return;  // the world map and the sword menu pause the game
+    if (shop && gameState !== "playing") shop = null;
+    if (mapOpen || swordMenu || shop) return;  // the world map, the sword menu and the shop pause the game
     updateMapItem(dt);
     updatePotion(dt);
     updatePitchfork(dt);
-    if (player.cannonCd > 0) player.cannonCd -= dt;
+    if (player.cannonCd > 0) player.cannonCd -= dt * reloadRate();
     if (player.cannonT > 0) player.cannonT -= dt;
     updatePortalShut(dt);
     timeAlive += dt;
@@ -8821,7 +9125,7 @@
     if (player.attackT > 0) player.attackT -= dt;
     if (keys.Space && player.attackCd <= 0){
       player.attackT = 14;
-      player.attackCd = 26;
+      player.attackCd = 26 * Math.pow(0.8, player.upBlade || 0);    // Keen Edge: quicker strikes
       SFX.play("swing");
     }
     if (player.invuln > 0) player.invuln -= dt;
@@ -8844,7 +9148,7 @@
 
     var hitbox = null;
     if (player.attackT > 8){
-      var reach = heldMelee() === "plasma" ? PLASMA_REACH : 30;
+      var reach = (heldMelee() === "plasma" ? PLASMA_REACH : 30) * (1 + 0.35 * (player.upReach || 0));   // Long Arm
       hitbox = player.facing === 1
         ? rect(player.x + player.w, player.y + 6, reach, player.h - 12)
         : rect(player.x - reach, player.y + 6, reach, player.h - 12);
@@ -8992,24 +9296,25 @@
     updateHealPops(dt);
     if (gameState === "playing"){ updateBookcase(dt); updateTrain(dt); updateRide(dt); }
     updateIceHeart(dt);
-    if (player.mineCd > 0) player.mineCd -= dt;
-    if (player.knifeCd > 0) player.knifeCd -= dt;
-    if (player.missileCd > 0) player.missileCd -= dt;
+    if (player.mineCd > 0) player.mineCd -= dt * reloadRate();
+    if (player.knifeCd > 0) player.knifeCd -= dt * reloadRate();
+    if (player.missileCd > 0) player.missileCd -= dt * reloadRate();
     if (player.launchT > 0) player.launchT -= dt;
-    if (player.rifleCd > 0) player.rifleCd -= dt;
+    if (player.rifleCd > 0) player.rifleCd -= dt * reloadRate();
     if (player.aimT > 0) player.aimT -= dt;
-    if (player.bowCd > 0) player.bowCd -= dt;
-    if (player.bottleCd > 0) player.bottleCd -= dt;
-    if (player.balloonCd > 0) player.balloonCd -= dt;
+    updateFlamer(dt);
+    if (player.bowCd > 0) player.bowCd -= dt * reloadRate();
+    if (player.bottleCd > 0) player.bottleCd -= dt * reloadRate();
+    if (player.balloonCd > 0) player.balloonCd -= dt * reloadRate();
     if (player.tossT > 0) player.tossT -= dt;
     if (player.bowT > 0) player.bowT -= dt;
     if (player.hurlT > 0) player.hurlT -= dt;
-    if (player.stormCd > 0) player.stormCd -= dt;
+    if (player.stormCd > 0) player.stormCd -= dt * reloadRate();
     if (player.castT > 0) player.castT -= dt;
-    if (player.beetleCd > 0) player.beetleCd -= dt;
+    if (player.beetleCd > 0) player.beetleCd -= dt * reloadRate();
     if (player.sendT > 0) player.sendT -= dt;
     updatePet(dt);
-    if (player.spearCd > 0) player.spearCd -= dt;
+    if (player.spearCd > 0) player.spearCd -= dt * reloadRate();
     if (player.lungeT > 0) player.lungeT -= dt;
     updateSpears(dt);
     if (stormFlash > 0) stormFlash -= dt;
@@ -9018,6 +9323,7 @@
     updateRifleItem(dt);
     updateVillageWeapons(dt);
     updateBuckets(dt);
+    updateCoins(dt);
     updateRobot(dt);
     if (player.throwT > 0) player.throwT -= dt;
     updateFlask(dt);
@@ -13490,6 +13796,7 @@
     if (player.throwT > 0) return "attack4";           // arm out, the knife just let go
     if (player.launchT > 0) return "attack4";          // arm out, the missile away
     if (player.aimT > 0) return "attack4";             // arm out, the rifle levelled
+    if (player.flameT > 0) return "attack4";           // arm out, the flamethrower levelled
     if (player.bowT > 0) return "attack4";             // arm out, holding the bow
     if (player.tossT > 0) return "attack4";            // arm out, the bottle just lobbed
     if (player.hurlT > 0) return "attack4";            // arm out, the axe just let fly
@@ -13733,6 +14040,7 @@
       ctx.textAlign = "center";
       ctx.fillText(score + (score===1 ? " imp" : " imps"), boxX + boxW/2, boxY + padTop + dispH + 16);
       ctx.textAlign = "left";
+      drawCoinCount(boxX + boxW, boxY + boxH + 16);
     } else {
       // simple fallback while the torch art decodes
       var label = "IMPS  " + score;
@@ -14009,6 +14317,8 @@
     drawRifleItem();
     drawVillageWeapons();
     drawBuckets();
+    drawCoins();
+    drawShopPrompt();
     drawSleepingRobot();
     drawExitHints();
     enemies.forEach(function(en){ drawShocked(en, drawEnemy); if (en.alive && en.frozenT > 0) drawFrozen(en); });
@@ -14026,6 +14336,7 @@
     drawArrows();
     drawBottles();
     drawBalloons();
+    drawFlamerGauge();
     drawFlyingAxe();
     drawBolts();
     drawBeetleZaps();
@@ -14054,6 +14365,7 @@
     if (gameState === "playing"){ drawStageBanner(); drawAbilityCard(); drawItemCard(); }
     if (mapOpen && gameState === "playing") drawWorldMap();
     if (swordMenu && gameState === "playing") drawSwordMenu();
+    if (shop && gameState === "playing") drawShop();
   }
 
   // While the frost spreads, the new ice ledges grow inside the frozen area.
